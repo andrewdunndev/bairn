@@ -174,7 +174,7 @@ include:
 # only, the same content as the committed baseline.
 drift-gate:
   stage: drift-gate
-  image: registry.gitlab.com/dunn.dev/pipeline/ci-go:4.17.0@sha256:f9d3d615cb09fd36791e04edcb6bc8b41060ad67d1fbd9c30b1863ae01de830e
+  image: registry.gitlab.com/dunn.dev/pipeline/ci-go:4.18.1@sha256:18adb545456de84710be65303825b00d797ef2fbaae724bc8163438b4d818bb9
   interruptible: false
   script:
     - go build -o bin/bairn ./cmd/bairn
