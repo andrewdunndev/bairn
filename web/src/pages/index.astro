@@ -23,14 +23,12 @@ bairn fetch --max-pages 0
 # later runs: the newest 3 pages
 bairn fetch
 bairn status`,
-  immich: String.raw`IMMICH_BASE_URL=https://photos.example/api \
-IMMICH_API_KEY=<your-key> \
-bairn fetch`,
+  immich: `export IMMICH_BASE_URL=https://photos.example/api
+export IMMICH_API_KEY=<your-key>
+bairn fetch --max-pages 0`,
   verify: `bairn verify`,
-  prune: `# dry run: report what would be deleted
-bairn prune
-# delete the verified local copies
-bairn prune --apply`,
+  prune: `bairn prune`,
+  pruneApply: `bairn prune --apply`,
   undo: `bairn repair pruned --dry-run
 bairn repair pruned
 bairn fetch --retry-failed`,
@@ -41,7 +39,7 @@ cosign verify-blob \
   --bundle bairn-linux-amd64.bundle \
   --certificate-identity-regexp '^https://gitlab.com/dunn.dev/bairn//\.gitlab-ci\.yml@refs/tags/.+$' \
   --certificate-oidc-issuer https://gitlab.com \
-  bairn-linux-amd64
+  bairn-linux-amd64 &&
 sudo install -m 0755 bairn-linux-amd64 /usr/local/bin/bairn`,
   container: String.raw`docker run --rm \
   -e FAMLY_EMAIL -e FAMLY_PASSWORD \
@@ -78,8 +76,8 @@ make build   # produces bin/bairn`,
       <div>
         <SectionLabel as="h3" label="Log in" meta="1" />
         <p class="section-prose">
-          <code>bairn login</code> asks for your Famly email and password,
-          without echoing them, and checks that they work. Fetch runs read
+          <code>bairn login</code> asks for your Famly email and password
+          and checks that they work. Fetch runs read
           the same credentials from the environment, so bairn can log in
           again whenever Famly rejects its stored session. An account
           with MFA sets <code>FAMLY_ACCESS_TOKEN</code> instead.
@@ -102,8 +100,10 @@ make build   # produces bin/bairn`,
         <SectionLabel as="h3" label="Upload to Immich" meta="optional" />
         <p class="section-prose">
           With an Immich URL and API key set, each fetch also uploads what
-          it saves, tagged <code>bairn</code>, and a rerun uploads anything
-          Immich has not confirmed. The disk copy stays the archive. bairn
+          it saves, tagged <code>bairn</code>, and any saved file in the
+          pages it walks that is not uploaded yet. Walk the whole history
+          once more to upload what you already fetched. The disk copy
+          stays the archive. bairn
           needs Immich v3.0.2 or later, and the key needs
           <code>asset.upload</code>, <code>tag.create</code> and
           <code>tag.asset</code>; albums need
@@ -130,12 +130,14 @@ make build   # produces bin/bairn`,
           it asks Immich again and checks that the file still matches the
           bytes it uploaded, and it never deletes outside the save folder.
         </p>
+        <pre class="code-block" set:text={cmd.prune} />
         <p class="section-prose">
           Prune checks Immich only, not your backup. Back up your Immich
-          library before you prune: after <code>--apply</code>, the copy
-          bairn kept of each pruned file is the one in Immich.
+          library and check you can restore from that backup before
+          <code>--apply</code>: after it, the copy bairn kept of each
+          pruned file is the one in Immich.
         </p>
-        <pre class="code-block" set:text={cmd.prune} />
+        <pre class="code-block" set:text={cmd.pruneApply} />
       </div>
       <div data-step="4">
         <SectionLabel as="h3" label="Undo a prune" meta="5" />
@@ -143,9 +145,9 @@ make build   # produces bin/bairn`,
           <code>bairn repair pruned</code> queues pruned files again, and
           <code>bairn fetch --retry-failed</code> downloads them from Famly.
           Nothing is uploaded twice: each entry keeps its Immich asset. A
-          post Famly no longer serves is reported as
-          <code>notRestorable</code>; its copy lives in Immich and your
-          backups.
+          post Famly no longer serves can't be downloaded again, and the
+          retry counts it as <code>notFound</code>; its copy lives in
+          Immich and your backups.
         </p>
         <pre class="code-block" set:text={cmd.undo} />
       </div>
@@ -196,8 +198,7 @@ make build   # produces bin/bairn`,
       </p>
       <p class="section-prose">
         bairn uses the parent-side API the Famly apps use: the REST feed
-        for photos and videos, and GraphQL only to log in and check the
-        session. It runs on your login, for one household, at the pace of
+        for photos and videos, and GraphQL only to log in. It runs on your login, for one household, at the pace of
         one person using the app.
         <a href={`${repo}/-/blob/main/NOTICE.md`}>NOTICE.md</a> sets out
         the conditions, and
@@ -225,7 +226,7 @@ make build   # produces bin/bairn`,
         It is an archive, not a privacy filter: everything Famly exposes
         about a photo goes into the file, and files are saved readable
         only by you (mode 0600). One binary serves one household with one
-        login; it is not a service for many families.
+        login.
       </p>
     </div>
   </section>

@@ -2,7 +2,10 @@
 @import '@dunn.dev/reference/site.css';
 
 /* Commands wrap at the lane edge, as a terminal does, so none is cut off. */
-.code-block { white-space: pre-wrap; line-break: anywhere; }
+.code-block { white-space: pre-wrap; overflow-wrap: anywhere; }
+
+/* A flag or command in prose stays on one line. */
+.section-prose code { white-space: nowrap; }
 
 /* A portrait figure reads at phone width without the wide-diagram scroll. */
 .diagram svg.portrait { min-width: 0; max-width: 28rem; }
