@@ -3,8 +3,10 @@ package sink
 import (
 	"bytes"
 	"context"
+	"errors"
 	"fmt"
 	"io"
+	"io/fs"
 	"os"
 	"path/filepath"
 	"strings"
@@ -95,12 +97,8 @@ func (d *Disk) Put(ctx context.Context, in PutInput) (Receipt, error) {
 	if stat, err := os.Stat(dest); err == nil && !stat.IsDir() {
 		// A media file on disk without its sidecar (saved before
 		// sidecars existed) gets the sidecar now.
-		if len(in.Sidecar) > 0 {
-			if _, err := os.Stat(dest + ".xmp"); os.IsNotExist(err) {
-				if err := writeFileAtomic(dest+".xmp", in.Sidecar); err != nil {
-					return Receipt{}, fmt.Errorf("sink: sidecar %s: %w", dest, err)
-				}
-			}
+		if err := writeSidecar(dest, in.Sidecar); err != nil {
+			return Receipt{}, err
 		}
 		return Receipt{
 			DestPath: dest,
@@ -111,10 +109,8 @@ func (d *Disk) Put(ctx context.Context, in PutInput) (Receipt, error) {
 
 	// Sidecar first: a media file on disk always has its sidecar,
 	// so a kill between the two writes leaves no sidecar-less media.
-	if len(in.Sidecar) > 0 {
-		if err := writeFileAtomic(dest+".xmp", in.Sidecar); err != nil {
-			return Receipt{}, fmt.Errorf("sink: sidecar %s: %w", dest, err)
-		}
+	if err := writeSidecar(dest, in.Sidecar); err != nil {
+		return Receipt{}, err
 	}
 
 	tmp := dest + ".tmp"
@@ -153,6 +149,23 @@ func (d *Disk) Put(ctx context.Context, in PutInput) (Receipt, error) {
 func Within(root, path string) bool {
 	rel, err := filepath.Rel(root, path)
 	return err == nil && rel != ".." && !strings.HasPrefix(rel, ".."+string(filepath.Separator))
+}
+
+// writeSidecar writes dest's .xmp unless one is already there. An
+// existing one is never overwritten: after a prune it can be the only
+// copy of that metadata, and a re-download must not replace it.
+func writeSidecar(dest string, data []byte) error {
+	if len(data) == 0 {
+		return nil
+	}
+	_, err := os.Lstat(dest + ".xmp")
+	if errors.Is(err, fs.ErrNotExist) {
+		err = writeFileAtomic(dest+".xmp", data)
+	}
+	if err != nil {
+		return fmt.Errorf("sink: sidecar %s: %w", dest, err)
+	}
+	return nil
 }
 
 // writeFileAtomic writes data to path via a tmp file and rename,

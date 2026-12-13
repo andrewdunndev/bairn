@@ -61,6 +61,26 @@ func TestDiskPutWritesMissingSidecarBesideExistingMedia(t *testing.T) {
 	}
 }
 
+// A sidecar left behind without its media (kept by prune) survives the
+// re-download untouched.
+func TestDiskPutKeepsASidecarWithoutMedia(t *testing.T) {
+	d, _ := NewDisk(t.TempDir(), "", "")
+	r, err := d.Put(context.Background(), videoInput(t, "<a/>"))
+	if err != nil {
+		t.Fatal(err)
+	}
+	if err := os.Remove(r.DestPath); err != nil {
+		t.Fatal(err)
+	}
+	r2, err := d.Put(context.Background(), videoInput(t, "<b/>"))
+	if err != nil || r2.Status != "created" {
+		t.Fatalf("second Put = %+v, %v", r2, err)
+	}
+	if got, err := os.ReadFile(r.DestPath + ".xmp"); err != nil || string(got) != "<a/>" {
+		t.Fatalf("sidecar = %q, err %v", got, err)
+	}
+}
+
 func TestDiskPutSidecarPrecedesMedia(t *testing.T) {
 	d, _ := NewDisk(t.TempDir(), "", "")
 	in := videoInput(t, "<a/>")

@@ -695,6 +695,50 @@ func TestPruneKeepsASidecarNewerThanTheUpload(t *testing.T) {
 	}
 }
 
+// Immich drops the sidecar of an upload it answers "duplicate", so the
+// local .xmp is the only copy: media goes, the sidecar stays, in the main
+// pass and in the resume sweep, and later runs leave it alone.
+func TestPruneKeepsADuplicatesSidecar(t *testing.T) {
+	e := newPEnv(t)
+	dup := func(id string) string {
+		p := e.add(id, "bytes-"+id, "bytes-"+id)
+		a := e.ents[id]
+		a.ImmichStatus = "duplicate"
+		e.ents[id] = a
+		return p
+	}
+	p := dup("dup")
+	half := dup("half") // tombstoned, killed before any unlink
+	gone := dup("gone") // tombstoned, media already unlinked
+	for _, id := range []string{"half", "gone"} {
+		a := e.ents[id]
+		a.PrunedAt = pruneAt
+		e.ents[id] = a
+	}
+	if err := os.Remove(gone); err != nil {
+		t.Fatal(err)
+	}
+	e.seed()
+	f := e.fake()
+	want := int64(len("bytes-dup") + len("bytes-half"))
+	if dry, _ := runPruneCapture(t, e.cfg(f.srv.URL)); dry.WouldFreeBytes != want {
+		t.Errorf("wouldFreeBytes %d, want %d", dry.WouldFreeBytes, want)
+	}
+	sum, code := runPruneCapture(t, e.cfg(f.srv.URL), "--apply")
+	if code != 0 || sum.Pruned != 1 || sum.Resumed != 1 || sum.ResumeKept != 0 || sum.BytesFreed != want {
+		t.Fatalf("exit %d %+v want bytes %d", code, sum, want)
+	}
+	for _, m := range []string{p, half, gone} {
+		if exists(m) || !exists(m+".xmp") {
+			t.Errorf("%s: media exists %v, sidecar exists %v", m, exists(m), exists(m+".xmp"))
+		}
+	}
+	sum, code = runPruneCapture(t, e.cfg(f.srv.URL), "--apply")
+	if code != 0 || sum.Considered != 0 || sum.Resumed != 0 || sum.ResumeKept != 0 || sum.MissingFile != 0 || sum.Errors != 0 {
+		t.Errorf("second run: exit %d %+v", code, sum)
+	}
+}
+
 // Immich only ever got a sidecar for a video: a photo's .xmp is someone
 // else's file and survives --apply, in the dry-run byte count too.
 func TestPruneKeepsAPhotosXmp(t *testing.T) {

@@ -333,9 +333,12 @@ refused and counted as an error; the same holds for the `.xmp` sidecar.
 The unlink opens each directory without following symlinks.
 
 The `.xmp` sidecar is deleted only when bairn uploaded it to Immich:
-source `feed-video`, with the sidecar present at upload. A sidecar
-modified after `uploadedAt` was never sent and is kept. For every other
-source (a photo embeds its XMP and has no bairn sidecar) any `.xmp`
+source `feed-video`, with the sidecar present at upload and
+`immichStatus` not `duplicate`. Immich discards the sidecar of a
+duplicate upload, so that local file is the only copy and is kept; so is a
+sidecar modified after `uploadedAt`, which was never sent. The media is
+pruned either way, and a later re-download does not overwrite a kept
+sidecar. For every other source (a photo embeds its XMP and has no bairn sidecar) any `.xmp`
 beside the media belongs to another tool (digiKam, darktable) and is
 never touched, nor counted in `bytesFreed` or `wouldFreeBytes`.
 

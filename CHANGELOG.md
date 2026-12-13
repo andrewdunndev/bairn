@@ -17,6 +17,11 @@ additions.
 ### Fixed
 
 - `bairn --help` lists `repair pruned` beside `repair missing`.
+- `bairn prune` keeps a video's `.xmp` when Immich answered its upload
+  "duplicate": Immich discards the sidecar of a duplicate, so the local
+  file is the only copy. The media is still pruned.
+- Saving a video no longer overwrites an `.xmp` already beside it, so a
+  re-download after `repair pruned` leaves a kept sidecar as it was.
 
 ### Changed
 

@@ -487,6 +487,7 @@ type PruneEntry struct {
 	VerifiedAt    time.Time
 	VerifyResult  string
 	UploadedAt    time.Time
+	ImmichStatus  string
 	Source        string
 	GoneAt        time.Time
 }
@@ -508,7 +509,7 @@ func (s *Store) pruneEntries(pruned bool) []PruneEntry {
 			continue
 		}
 		out = append(out, PruneEntry{ID: id, SavedPath: a.SavedPath, UploadSHA1: a.UploadSHA1,
-			ImmichAssetID: a.ImmichAssetID, VerifiedAt: a.VerifiedAt, VerifyResult: a.VerifyResult, UploadedAt: a.UploadedAt, Source: a.Source, GoneAt: a.GoneAt})
+			ImmichAssetID: a.ImmichAssetID, VerifiedAt: a.VerifiedAt, VerifyResult: a.VerifyResult, UploadedAt: a.UploadedAt, ImmichStatus: a.ImmichStatus, Source: a.Source, GoneAt: a.GoneAt})
 	}
 	sort.Slice(out, func(i, j int) bool { return out[i].ID < out[j].ID })
 	return out
