@@ -6,8 +6,8 @@ import * as iso from '@dunn.dev/reference/folio/iso.js';
 import { win, outCubic } from '@dunn.dev/reference/folio/motion.js';
 
 const STATIC = matchMedia('print, (prefers-reduced-motion: reduce), (max-width: 860px)');
-const ALT = 'A card-index cabinet of six drawers on a plinth, drawn in isometric. The top drawer on the right is pulled out and holds a row of cards; one card, in moss green, stands taller than the rest.';
-const P = 64; /* how far the open drawer is pulled out */
+const ALT = 'A card-index cabinet of six drawers on a plinth, drawn in isometric. The top right drawer is pulled out and holds a row of cards; one card, in moss green, stands taller than the rest.';
+const P = 84; /* how far the open drawer is pulled out */
 
 export function cabinet(mount, { still = false } = {}) {
   const { el, box } = iso;
@@ -23,27 +23,32 @@ export function cabinet(mount, { still = false } = {}) {
 
   /* six drawer fronts with their pulls; the open one leaves a dark slot */
   for (const y of [6, 63]) for (const z of [14, 62, 110]) {
-    if (y === 63 && z === 110) continue;
+    if (y === 6 && z === 110) continue;
     put({ x: 100, y, z, w: 3, d: 51, h: 42 });
     put({ x: 103, y: y + 18, z: z + 28, w: 3, d: 15, h: 5 });
   }
-  const slot = [[100, 63, 110], [100, 114, 110], [100, 114, 152], [100, 63, 152]].map(cam.pt).join(' ');
+  const slot = [[100, 6, 110], [100, 57, 110], [100, 57, 152], [100, 6, 152]].map(cam.pt).join(' ');
   el('polygon', { points: slot, class: 'cab-slot' }, g);
 
   /* the open drawer: floor and far wall, the cards, near wall, front */
-  put({ x: 100, y: 65, z: 108, w: P, d: 47, h: 2 });
-  put({ x: 100, y: 65, z: 110, w: P, d: 2, h: 20 });
+  put({ x: 100, y: 8, z: 108, w: P, d: 47, h: 2 });
+  put({ x: 100, y: 8, z: 110, w: P, d: 2, h: 20 });
   const cards = [0, 1, 2, 3, 4, 5, 6].map(i => {
-    const c = box(cam, { x: 106 + i * 8, y: 70, z: 110, w: 2, d: 37, h: i === 4 ? 40 : 26, cls: i === 4 ? 'moss' : '' });
+    const c = box(cam, { x: 108 + i * 10, y: 13, z: 110, w: 2, d: 37, h: i === 4 ? 52 : 36, cls: i === 4 ? 'moss' : '' });
     g.appendChild(c);
     return c;
   });
-  put({ x: 100, y: 110, z: 110, w: P, d: 2, h: 20 });
-  put({ x: 100 + P, y: 63, z: 108, w: 3, d: 51, h: 44 });
-  put({ x: 103 + P, y: 81, z: 138, w: 3, d: 15, h: 5 });
+  put({ x: 100, y: 53, z: 110, w: P, d: 2, h: 20 });
+  put({ x: 100 + P, y: 6, z: 108, w: 3, d: 51, h: 44 });
+  put({ x: 103 + P, y: 24, z: 138, w: 3, d: 15, h: 5 });
 
-  const b = g.getBBox(), pad = 6;
-  svg.setAttribute('viewBox', [b.x - pad, b.y - pad, b.width + 2 * pad, b.height + 2 * pad].map(v => +v.toFixed(1)).join(' '));
+  /* the frame, from the outermost corners: the plate, the carcass top and
+     the open drawer, so a hidden mount still gets its viewBox */
+  const corners = [[-16, -16, 0], [196, -16, 0], [196, 136, 0], [-16, 136, 0],
+    [0, 0, 158], [100, 0, 158], [0, 120, 158], [100 + P + 3, 6, 152], [100 + P + 3, 57, 152], [148, 13, 162]];
+  const xs = corners.map(c => cam.project(...c)[0]), ys = corners.map(c => cam.project(...c)[1]), pad = 6;
+  const x0 = Math.min(...xs) - pad, y0 = Math.min(...ys) - pad;
+  svg.setAttribute('viewBox', [x0, y0, Math.max(...xs) + pad - x0, Math.max(...ys) + pad - y0].map(v => +v.toFixed(1)).join(' '));
 
   if (still || STATIC.matches) return;
   /* the moss card lands last, from a little higher */

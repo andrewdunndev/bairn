@@ -8,7 +8,7 @@ export default function (mount, kit) {
 
   f.part(24, 56, 170, 60, 'Famly', 'nursery feed', { at: [0, 0.15] });
   f.part(24, 172, 170, 126, 'a post', ['photo or video', 'caption', 'educator', 'date'], { at: [0.05, 0.2] });
-  f.flow([[194, 86], [330, 86], [330, 205]], { at: [0.15, 0.35], faint: true });
+  f.flow([[330, 205], [330, 86], [194, 86]], { at: [0.15, 0.35], faint: true });
   f.note(206, 76, 'log in: GraphQL', { at: [0.2, 0.35], cls: 'lab lab-2' });
 
   f.part(262, 205, 136, 60, 'bairn', 'your machine', { hot: true, at: [0.2, 0.35] });

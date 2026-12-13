@@ -57,7 +57,7 @@ svg.cabinet { display: block; width: 100%; height: auto; overflow: visible; }
 .sheet-index a:hover, .sheet-index a[aria-current] { color: var(--ink); }
 .sheet-index a[aria-current] { text-decoration: underline; text-decoration-color: var(--hair-2); text-underline-offset: 4px; }
 .setup .page { padding-top: 0; }
-.setup-sec { padding: 40px 0 8px; border-top: 1px solid var(--ink); scroll-margin-top: 48px; }
+.setup-sec { padding: 40px 0; border-top: 1px solid var(--ink); scroll-margin-top: 48px; }
 .setup-sec:first-child { border-top: 0; }
 .setup-sec > h2 { margin: 0; }
 .setup-sec pre { white-space: pre; }

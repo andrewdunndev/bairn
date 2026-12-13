@@ -25,7 +25,7 @@ const steps = [
       <div>
         <p class="folio">Photo archive</p>
         <h1 class="display">bairn</h1>
-        <p class="deck">bairn copies your child's photos and videos from a <a href="https://www.famly.co/" rel="external">Famly</a> nursery feed to your own disk, with the caption, the educator and the date kept in each file. It can also upload them to your own <a href="https://immich.app/" rel="external">Immich</a>. <a href="/setup/">Install it</a> or read the <a href={repo} rel="external">source</a>.</p>
+        <p class="deck">bairn copies your child's photos and videos from a <a href="https://www.famly.co/" rel="external">Famly</a> nursery feed to your own disk, and can upload them to your own <a href="https://immich.app/" rel="external">Immich</a>. <a href="/setup/">Install it</a> or read the <a href={repo} rel="external">source</a>.</p>
         <p class="cta-row">
           <a class="cta" href="/setup/">Install</a>
           <a href="#how">How it works</a>
@@ -43,7 +43,7 @@ const steps = [
         <h2>What it does</h2>
         <p>In the Famly app, a photo lives in a feed the service hosts. Once bairn saves it, it is a file on your disk, and an outage, a closed account or a changed API at Famly no longer reaches it.</p>
         <p>The caption, the educator's name and the date go with each file: inside each photo as EXIF and XMP, and in an <code>.xmp</code> sidecar beside each video. Files land in dated folders, readable only by you.</p>
-        <p>It runs on your machine with your own login, and reads the REST feed the parent app uses. It calls GraphQL only to log in.</p>
+        <p>It runs on your machine with your own login, reading the REST feed the parent app uses and calling GraphQL only to log in.</p>
       </div>
       <figure class="fig once" data-fig="what">
         <div class="pan"><div class="stage-inner"></div></div>
@@ -79,7 +79,7 @@ const steps = [
       <div>
         <h2>Limits</h2>
         <p>It is an archive, not a privacy filter: everything Famly exposes about a photo goes into the file. One binary serves one household with one login, at the pace of one person using the app. It has been tested against one household's account so far.</p>
-        <p>The container image is built for amd64 only. <a href={`${repo}/-/blob/main/NOTICE.md`} rel="external">NOTICE.md</a> sets out the conditions of use.</p>
+        <p><a href={`${repo}/-/blob/main/NOTICE.md`} rel="external">NOTICE.md</a> sets out the conditions of use.</p>
       </div>
       <div>
         <h2>What you need</h2>
@@ -96,7 +96,7 @@ const steps = [
   <section class="sec out" id="next">
     <div class="wrap">
       <ul class="next">
-        <li><p class="kicker">Setup</p><a href="/setup/">Install</a><p>Install bairn and run each step.</p></li>
+        <li><p class="kicker">Setup</p><a href="/setup/">Install</a><p>Every command, in order.</p></li>
         <li><p class="kicker">Background</p><a href="https://andrew.dunn.dev/writing/progressive-vendor-stance/" rel="external">A progressive vendor stance</a><p>The argument behind how bairn uses Famly's API.</p></li>
         <li><p class="kicker">Code</p><a href={repo} rel="external">Source</a><p>The Go source, releases and changelog.</p></li>
       </ul>
