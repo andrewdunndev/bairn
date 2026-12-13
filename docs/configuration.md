@@ -337,9 +337,10 @@ source `feed-video`, with the sidecar present at upload and
 `immichStatus` not `duplicate`. Immich discards the sidecar of a
 duplicate upload, so that local file is the only copy and is kept; so is a
 sidecar modified after `uploadedAt`, which was never sent. The media is
-pruned either way, and a later re-download does not overwrite a kept
-sidecar. For every other source (a photo embeds its XMP and has no bairn sidecar) any `.xmp`
-beside the media belongs to another tool (digiKam, darktable) and is
+pruned either way. A later re-download of the video (after `repair
+pruned`) may rewrite a kept sidecar with the post's current text. For
+every other source (a photo embeds its XMP and has no bairn sidecar) any
+`.xmp` beside the media belongs to another tool (digiKam, darktable) and is
 never touched, nor counted in `bytesFreed` or `wouldFreeBytes`.
 
 Per batch the order is: stamp `prunedAt` on every verified entry and
