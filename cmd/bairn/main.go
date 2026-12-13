@@ -47,7 +47,7 @@ subcommands:
   backfill fill state fields from the saved files, offline (backfill upload-sha1)
   verify   ask Immich whether it holds each uploaded entry's bytes (verify [--dry-run])
   prune    delete verified local copies; a dry run unless --apply (prune [--apply])
-  repair   re-queue entries whose saved file is gone, offline (repair missing)
+  repair   re-queue entries whose saved file is gone or pruned, offline (repair missing, repair pruned)
   drift    check the vendor surface for schema drift
   smoke    live contract probe of a sink on a smoke account
 

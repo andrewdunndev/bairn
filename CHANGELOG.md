@@ -12,6 +12,23 @@ additions.
 [kac]: https://keepachangelog.com/en/1.1.0/
 [semver]: https://semver.org/spec/v2.0.0.html
 
+## [0.9.2] - 2026-12-13
+
+### Fixed
+
+- `bairn --help` lists `repair pruned` beside `repair missing`.
+
+### Changed
+
+- Dependencies: `golang.org/x/sys` 0.50.0 to 0.51.0, `golang.org/x/term`
+  0.48.0 to 0.49.0, and the container build image `ci-runtime-go` 4.17.0
+  to 4.18.1.
+
+### Security
+
+- `golang.org/x/net` (indirect) 0.62.0 to 0.64.0, a security update.
+  The module is in bairn's build, but only for its `context` package.
+
 ## [0.9.1] - 2026-11-23
 
 ### Added
@@ -738,7 +755,8 @@ If you upgraded to v0.4.3, downgrade to v0.4.5 or later.
   provenance, GitLab Release with all artifacts linked, OCI
   container image.
 
-[Unreleased]: https://gitlab.com/dunn.dev/bairn/-/compare/v0.9.1...main
+[Unreleased]: https://gitlab.com/dunn.dev/bairn/-/compare/v0.9.2...main
+[0.9.2]: https://gitlab.com/dunn.dev/bairn/-/tags/v0.9.2
 [0.9.1]: https://gitlab.com/dunn.dev/bairn/-/tags/v0.9.1
 [0.9.0]: https://gitlab.com/dunn.dev/bairn/-/tags/v0.9.0
 [0.8.1]: https://gitlab.com/dunn.dev/bairn/-/tags/v0.8.1
