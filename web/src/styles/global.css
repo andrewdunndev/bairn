@@ -1,2 +1,15 @@
 @import '@dunn.dev/reference/tokens/index.css';
 @import '@dunn.dev/reference/site.css';
+
+/* Commands wrap at the lane edge, as a terminal does, so none is cut off. */
+.code-block { white-space: pre-wrap; line-break: anywhere; }
+
+/* A portrait figure reads at phone width without the wide-diagram scroll. */
+.diagram svg.portrait { min-width: 0; max-width: 28rem; }
+
+/* Code beside prose starts level with it. */
+:is(.split-aside, .hero-aside) > .code-block { margin: 0; }
+.split + .split { margin-top: var(--space-6); }
+
+/* The nav fits at phone width, so the overflow fade would only dim "Source". */
+@media (max-width: 640px) { .site-nav { -webkit-mask-image: none; mask-image: none; } }

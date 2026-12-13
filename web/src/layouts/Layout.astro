@@ -2,10 +2,13 @@
 import '../styles/global.css';
 import ProjectLayout from '@dunn.dev/reference/chrome/ProjectLayout.astro';
 import markSvg from '../mark.svg?raw';
+import brand from '../../../brand.png';
 
 interface Props {
   description?: string;
 }
+
+const ogImage = new URL(brand.src, Astro.site);
 ---
 <ProjectLayout
   {...Astro.props}
@@ -16,5 +19,10 @@ interface Props {
   repoUrl="https://gitlab.com/dunn.dev/bairn"
   repoLabel="gitlab.com/dunn.dev/bairn"
 >
+  <Fragment slot="head">
+    <meta property="og:image" content={ogImage} />
+    <meta property="og:image:width" content={String(brand.width)} />
+    <meta property="og:image:height" content={String(brand.height)} />
+  </Fragment>
   <slot />
 </ProjectLayout>
