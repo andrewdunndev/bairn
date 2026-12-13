@@ -1,0 +1,90 @@
+/* site: cover, sections and the setup page. Tokens and type come from folio.css, the shell from frame.css, the scroll chapter from guide.css. */
+:root { --proc-w: 280px; --edge: #3a3a3a; }
+
+/* cover: fills the first screen under the site head */
+.cover { min-height: calc(100vh - var(--pin) - 1px); display: flex; align-items: center; padding: 72px 0 64px; }
+.cover .wrap { width: 100%; display: grid; grid-template-columns: minmax(0, 1.1fr) minmax(280px, .9fr); gap: 48px; align-items: center; }
+.cover .deck { font-weight: 500; max-width: 34em; }
+.cover-fig { min-width: 0; }
+.cta-row { display: flex; flex-wrap: wrap; align-items: center; gap: 12px 28px; margin: 0;
+  font-family: var(--mono); font-size: var(--t-mono); letter-spacing: .06em; text-transform: uppercase; }
+.cta { background: var(--ink); color: var(--paper); padding: 13px 20px; text-decoration: none; }
+.cta::after { content: " \2192"; }
+.cta:hover, .cta:focus-visible { outline: 1px solid var(--ink); outline-offset: 3px; }
+.scroll-cue::after { content: " \2193"; }
+
+/* the cabinet: lit from the right, so the left side is a tone darker and
+   the shadows fall left; one card in moss, the open slot in shade */
+svg.cabinet { display: block; width: 100%; height: auto; overflow: visible; }
+.cabinet .iso-edge { stroke: var(--edge); }
+.cabinet .iso-solid polygon:nth-of-type(1) { fill: var(--tone-0); }
+.cabinet .iso-solid polygon:nth-of-type(2) { fill: var(--tone-2); }
+.cab-slot { fill: var(--edge); stroke: var(--edge); stroke-width: .8; stroke-linejoin: round; }
+.cab-cast { fill: var(--ink); fill-opacity: .1; stroke: none; }
+
+/* sections under the cover */
+.sec { border-top: 1px solid var(--ink); padding: 56px 0 72px; }
+.sec .prose h2:first-child { margin-top: 0; }
+.chapter-grid > * { min-width: 0; }
+.fig.once { max-width: none; margin: 0; }
+.fig svg { display: block; width: 100%; height: auto; }
+.fig svg.cropped .sheet { display: none; }
+.fig figcaption, .stage figcaption { font-family: var(--mono); font-size: var(--t-mono); color: var(--grey); line-height: 1.5; margin-top: 12px; max-width: 70ch; }
+
+/* how it works: the lifecycle chapter */
+.sec-how { padding-bottom: 0; }
+.sec-how .chapter { padding: 0 0 32px; }
+.sec-how .chapter-text > .step:first-of-type { margin-top: 0; }
+.step .mark { font-family: var(--mono); font-size: 11px; letter-spacing: .14em; text-transform: uppercase; color: var(--grey); margin: 0 0 10px; }
+.step h3 { margin: 0 0 10px; }
+.step pre { margin: 14px 0 0; }
+
+/* limits and needs, side by side */
+.split { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); gap: 0 56px; align-items: start; }
+.split > * { min-width: 0; }
+.key-list { list-style: none; margin: 0; padding: 0; display: grid; gap: 16px; }
+.prose .key-list { max-width: none; padding: 0; }
+.key-list li { margin: 0; border-top: 1px solid var(--hair-2); padding-top: 12px; }
+
+/* setup: a head with the cabinet, a sticky index, one ruled section a step */
+.head-grid { grid-template-columns: minmax(0, 1fr) minmax(120px, 200px); }
+.head-mark { line-height: 0; justify-self: end; width: 100%; }
+.page-head { padding-top: 72px; }
+.sheet-index { position: sticky; top: 0; z-index: 30; background: var(--paper); border-top: 1px solid var(--hair); border-bottom: 1px solid var(--hair); }
+.sheet-index .wrap { display: flex; align-items: center; gap: 24px; }
+.sheet-home { flex: none; display: block; line-height: 0; padding: 8px; margin: -8px; }
+.sheet-home svg { width: 24px; height: 24px; }
+.sheet-index ol { list-style: none; margin: 0; padding: 11px 0; display: flex; flex-wrap: wrap; gap: 2px 20px;
+  font-family: var(--mono); font-size: 12px; letter-spacing: .12em; text-transform: uppercase; }
+.sheet-index a { color: var(--grey); text-decoration: none; white-space: nowrap; }
+.sheet-index a:hover, .sheet-index a[aria-current] { color: var(--ink); }
+.sheet-index a[aria-current] { text-decoration: underline; text-decoration-color: var(--hair-2); text-underline-offset: 4px; }
+.setup .page { padding-top: 0; }
+.setup-sec { padding: 40px 0; border-top: 1px solid var(--ink); scroll-margin-top: 48px; }
+.setup-sec:first-child { border-top: 0; }
+.setup-sec > h2 { margin: 0; }
+.setup-sec pre { white-space: pre; }
+.setup-sec .proc-body > :last-child { margin-bottom: 0; }
+
+@media (max-width: 960px) {
+  .split { grid-template-columns: minmax(0, 1fr); gap: 32px; }
+}
+@media (max-width: 860px) {
+  .cover { min-height: 0; padding: 40px 0 48px; }
+  .cover .wrap { grid-template-columns: minmax(0, 1fr); gap: 32px; }
+  .sec { padding: 40px 0 48px; }
+  .page-head { padding-top: 40px; }
+  .head-grid { grid-template-columns: minmax(0, 1fr); }
+  .head-mark { display: none; }
+  .sheet-index .wrap { gap: 14px; }
+  .sheet-index ol { gap: 2px 14px; padding: 8px 0; font-size: 11px; letter-spacing: .06em; }
+}
+/* reduced motion at desktop width keeps the figure beside its text */
+@media (prefers-reduced-motion: reduce) and (min-width: 861px) {
+  #what .chapter-grid { grid-template-columns: minmax(300px, 400px) minmax(0, 1fr); gap: var(--stage-gap); }
+}
+@media print {
+  .sheet-index, .cta-row, .scroll-cue { display: none; }
+  .fig, .step pre, .setup-sec pre { break-inside: avoid; }
+  .setup-sec pre { white-space: pre-wrap; }
+}

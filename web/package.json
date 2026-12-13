@@ -3,7 +3,7 @@
   "type": "module",
   "version": "0.0.0",
   "private": true,
-  "description": "Static one-page site for bairn at bairn.dunn.dev. Consumes @dunn.dev/reference for tokens.",
+  "description": "Static site for bairn at bairn.dunn.dev, drawn in folio.",
   "scripts": {
     "dev": "astro dev",
     "start": "astro dev",
