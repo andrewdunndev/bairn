@@ -1,5 +1,5 @@
 /* site: cover, sections and the setup page. Tokens and type come from folio.css, the shell from frame.css, the scroll chapter from guide.css. */
-:root { --proc-w: 280px; --moss: #4a6741; --moss-1: #3e5637; --moss-2: #34482e; }
+:root { --proc-w: 280px; --moss: #4a6741; --moss-1: #3e5637; --moss-2: #34482e; --edge: #404040; }
 
 /* cover: fills the first screen under the site head */
 .cover { min-height: calc(100vh - var(--pin) - 1px); display: flex; align-items: center; padding: 72px 0 64px; }
@@ -13,12 +13,17 @@
 .cta:hover, .cta:focus-visible { outline: 1px solid var(--ink); outline-offset: 3px; }
 .scroll-cue::after { content: " \2193"; }
 
-/* the cabinet: one card in moss, the open slot in shadow */
+/* the cabinet: lit from the right, so the left side is a tone darker and
+   the shadows fall left; one card in moss, the open slot in shade */
 svg.cabinet { display: block; width: 100%; height: auto; overflow: visible; }
-.cab-slot { fill: var(--ink); stroke: var(--ink); stroke-width: .8; stroke-linejoin: round; }
+.cabinet .iso-edge { stroke: var(--edge); }
+.cabinet .iso-solid polygon:nth-of-type(1) { fill: var(--tone-0); }
+.cabinet .iso-solid polygon:nth-of-type(2) { fill: var(--tone-2); }
+.cab-slot { fill: var(--edge); stroke: var(--edge); stroke-width: .8; stroke-linejoin: round; }
+.cab-cast { fill: var(--ink); fill-opacity: .1; stroke: none; }
 .iso-solid.moss .iso-top { fill: var(--moss); }
-.iso-solid.moss .iso-face { fill: var(--moss-1); }
-.iso-solid.moss .iso-face[data-tone="2"], .iso-solid.moss .iso-face[data-tone="3"] { fill: var(--moss-2); }
+.cabinet .iso-solid.moss polygon:nth-of-type(1) { fill: var(--moss-1); }
+.cabinet .iso-solid.moss polygon:nth-of-type(2) { fill: var(--moss-2); }
 
 /* sections under the cover */
 .sec { border-top: 1px solid var(--ink); padding: 56px 0 72px; }
@@ -31,7 +36,7 @@ svg.cabinet { display: block; width: 100%; height: auto; overflow: visible; }
 /* how it works: the lifecycle chapter */
 .sec-how { padding-bottom: 0; }
 .sec-how .chapter { padding: 0 0 32px; }
-.sec-how .chapter-text > .step:first-of-type { margin-top: 24vh; }
+.sec-how .chapter-text > .step:first-of-type { margin-top: 0; }
 .step .mark { font-family: var(--mono); font-size: 11px; letter-spacing: .14em; text-transform: uppercase; color: var(--grey); margin: 0 0 10px; }
 .step h3 { margin: 0 0 10px; }
 .step pre { margin: 14px 0 0; }
@@ -70,12 +75,15 @@ svg.cabinet { display: block; width: 100%; height: auto; overflow: visible; }
   .cover { min-height: 0; padding: 40px 0 48px; }
   .cover .wrap { grid-template-columns: minmax(0, 1fr); gap: 32px; }
   .sec { padding: 40px 0 48px; }
-  .sec-how .chapter-text > .step:first-of-type { margin-top: 0; }
   .page-head { padding-top: 40px; }
   .head-grid { grid-template-columns: minmax(0, 1fr); }
   .head-mark { display: none; }
   .sheet-index .wrap { gap: 14px; }
   .sheet-index ol { gap: 2px 14px; padding: 8px 0; font-size: 11px; letter-spacing: .06em; }
+}
+/* reduced motion at desktop width keeps the figure beside its text */
+@media (prefers-reduced-motion: reduce) and (min-width: 861px) {
+  #what .chapter-grid { grid-template-columns: minmax(300px, 400px) minmax(0, 1fr); gap: var(--stage-gap); }
 }
 @media print {
   .sheet-index, .cta-row, .scroll-cue { display: none; }

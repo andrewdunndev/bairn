@@ -17,7 +17,9 @@ export function cabinet(mount, { still = false } = {}) {
   const g = el('g', {}, svg);
   const put = o => g.appendChild(box(cam, o));
 
+  const cast = pts => el('polygon', { points: pts.map(cam.pt).join(' '), class: 'cab-cast' }, g);
   g.appendChild(iso.plate(cam, { x: -16, y: -16, w: 212, d: 152 }));
+  cast([[0, 100, 0], [100, 100, 0], [88, 136, 0], [-12, 136, 0], [-12, 16, 0], [0, 0, 0]]);
   put({ x: 4, y: 4, z: 0, w: 92, d: 112, h: 8 });
   put({ x: 0, y: 0, z: 8, w: 100, d: 120, h: 150 });
 
@@ -25,6 +27,8 @@ export function cabinet(mount, { still = false } = {}) {
   for (const y of [6, 63]) for (const z of [14, 62, 110]) {
     if (y === 6 && z === 110) continue;
     put({ x: 100, y, z, w: 3, d: 51, h: 42 });
+    /* the open drawer shades the front below it */
+    if (y === 6 && z === 62) cast([[103, 6, 104], [103, 57, 104], [103, 57, 80], [103, 6, 92]]);
     put({ x: 103, y: y + 18, z: z + 28, w: 3, d: 15, h: 5 });
   }
   const slot = [[100, 6, 110], [100, 57, 110], [100, 57, 152], [100, 6, 152]].map(cam.pt).join(' ');

@@ -1,22 +1,21 @@
 ---
 import '@dunn.dev/reference/folio-guide/guide.css';
 import Site from '../layouts/Site.astro';
-import Figure from '@dunn.dev/reference/folio-guide/Figure.astro';
 
 const repo = 'https://gitlab.com/dunn.dev/bairn';
 const steps = [
   { id: 'login', mark: '1 · log in', head: 'Log in once', cmd: 'bairn login',
-    body: 'bairn checks your Famly email and password. Fetch reads them from the environment, so bairn can log in again when Famly rejects the session it stored.' },
+    body: 'bairn checks your Famly email and password. Fetch reads them from the environment and logs in again when Famly rejects its stored session.' },
   { id: 'fetch', mark: '2 · fetch', head: 'Fetch the feed', cmd: 'bairn fetch --max-pages 0',
-    body: 'The first run walks the whole history; later runs read the newest three pages. A state file records what is done, so a rerun skips it.' },
+    body: '<code>--max-pages 0</code> walks the whole history. A plain <code>bairn fetch</code> reads the newest three pages. A state file records what is done, so a rerun skips it.' },
   { id: 'immich', mark: '3 · Immich, optional', head: 'Upload to Immich', cmd: 'bairn fetch --max-pages 0',
     body: 'With <code>IMMICH_BASE_URL</code> and <code>IMMICH_API_KEY</code> exported, each fetch also uploads what it saves, tagged bairn. Walk the history once more to upload what is already on disk. The disk copy stays the archive.' },
   { id: 'verify', mark: '4 · verify', head: 'Check Immich holds it', cmd: 'bairn verify',
     body: 'bairn asks Immich whether it holds the exact bytes of each upload, under the same asset and not in the trash. It deletes nothing.' },
   { id: 'prune', mark: '5 · prune', head: 'Free the disk', cmd: 'bairn prune',
-    body: 'Prune deletes the local copies verify confirmed, asking Immich again first. On its own it is a dry run. It checks Immich only, so back up Immich and test a restore before you add <code>--apply</code>.' },
-  { id: 'undo', mark: '6 · undo', head: 'Undo a prune', cmd: 'bairn repair pruned',
-    body: 'Pruned files are queued again, and <code>fetch --retry-failed</code> downloads them from Famly while Famly still serves the post. Nothing is uploaded twice.' },
+    body: 'On its own, prune is a dry run. With <code>--apply</code> it asks Immich again, then deletes the local copies verify confirmed. Prune checks Immich only: back up Immich and test a restore first.' },
+  { id: 'undo', mark: '6 · undo', head: 'Undo a prune', cmd: 'bairn repair pruned\nbairn fetch --retry-failed',
+    body: 'Pruned files are queued again, and the retry downloads them while Famly still serves the post. Nothing is uploaded twice.' },
 ];
 ---
 <Site description="bairn copies your child's photos and videos from a Famly nursery feed to your own disk, with the caption, the educator and the date kept with each file, and can upload them to your own Immich.">
@@ -25,7 +24,7 @@ const steps = [
       <div>
         <p class="folio">Photo archive</p>
         <h1 class="display">bairn</h1>
-        <p class="deck">bairn copies your child's photos and videos from a <a href="https://www.famly.co/" rel="external">Famly</a> nursery feed to your own disk, and can upload them to your own <a href="https://immich.app/" rel="external">Immich</a>. <a href="/setup/">Install it</a> or read the <a href={repo} rel="external">source</a>.</p>
+        <p class="deck">bairn copies your child's photos and videos from a <a href="https://www.famly.co/" rel="external">Famly</a> nursery feed to your own disk, and can upload them to your own <a href="https://immich.app/" rel="external">Immich</a>.</p>
         <p class="cta-row">
           <a class="cta" href="/setup/">Install</a>
           <a href="#how">How it works</a>
@@ -41,9 +40,9 @@ const steps = [
     <div class="wrap chapter-grid">
       <div class="prose">
         <h2>What it does</h2>
-        <p>In the Famly app, a photo lives in a feed the service hosts. Once bairn saves it, it is a file on your disk, and an outage, a closed account or a changed API at Famly no longer reaches it.</p>
-        <p>The caption, the educator's name and the date go with each file: inside each photo as EXIF and XMP, and in an <code>.xmp</code> sidecar beside each video. Files land in dated folders, readable only by you.</p>
-        <p>It runs on your machine with your own login, reading the REST feed the parent app uses and calling GraphQL only to log in.</p>
+        <p>A photo in the Famly app lives in a feed Famly hosts. bairn saves it as a file on your disk, where an outage, a closed account or a changed API at Famly can't reach it.</p>
+        <p>The caption, the educator's name and the date go with each file: inside a photo as EXIF and XMP, beside a video as an <code>.xmp</code> sidecar. Files land in dated folders only you can read.</p>
+        <p>bairn runs on your machine with your own login. It reads the REST feed the parent app uses and calls GraphQL only to log in.</p>
       </div>
       <figure class="fig once" data-fig="what">
         <div class="pan"><div class="stage-inner"></div></div>
@@ -53,7 +52,7 @@ const steps = [
   </section>
 
   <section class="sec sec-how" id="how">
-    <div class="chapter" data-fig="lifecycle">
+    <div class="chapter" data-fig="lifecycle" data-first-rest>
       <div class="wrap chapter-grid">
         <div class="chapter-text prose">
           <h2>How it works</h2>
@@ -78,7 +77,7 @@ const steps = [
     <div class="wrap prose split">
       <div>
         <h2>Limits</h2>
-        <p>It is an archive, not a privacy filter: everything Famly exposes about a photo goes into the file. One binary serves one household with one login, at the pace of one person using the app. It has been tested against one household's account so far.</p>
+        <p>bairn filters nothing: everything Famly exposes about a photo goes into the file. One binary serves one household with one login, at the pace of one person using the app. It has been tested against one household's account.</p>
         <p><a href={`${repo}/-/blob/main/NOTICE.md`} rel="external">NOTICE.md</a> sets out the conditions of use.</p>
       </div>
       <div>
