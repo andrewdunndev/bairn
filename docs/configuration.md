@@ -362,11 +362,13 @@ counts it as `pruned`, not `missingFile`.
 
 To get pruned files back, `bairn repair pruned [--dry-run] [ID...]`
 restores them from Famly. An entry whose file is still on disk just
-loses its tombstone (`unpruned`). An entry Famly no longer serves
-(`goneAt` set) is left alone and counted `notRestorable`: its copy lives
-in Immich or the backups. The rest are re-queued (`requeued`) and
+loses its tombstone (`unpruned`). An entry both pruned and already
+marked gone (`goneAt` set) is left alone and counted `notRestorable`: its
+copy lives in Immich or the backups. The rest are re-queued (`requeued`),
+including any whose post Famly no longer serves, and
 `bairn fetch --retry-failed` downloads them again without uploading, so
-Immich keeps one asset and the entry keeps its `immichAssetId`. A
+Immich keeps one asset and the entry keeps its `immichAssetId`; a post it
+does not find is counted `notFound`. A
 re-downloaded file whose bytes differ from `uploadSha1` is never pruned
 again: `prune` counts it as `localDiffers`. An id that is unknown or not
 pruned makes the exit code nonzero. `--dry-run` changes nothing.

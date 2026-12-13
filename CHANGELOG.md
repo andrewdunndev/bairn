@@ -21,7 +21,7 @@ additions.
 ### Changed
 
 - Dependencies: `golang.org/x/sys` 0.50.0 to 0.51.0, `golang.org/x/term`
-  0.48.0 to 0.49.0, and the container build image `ci-runtime-go` 4.17.0
+  0.48.0 to 0.49.0, and the runtime base image `ci-runtime-go` 4.17.0
   to 4.18.1.
 
 ### Security
