@@ -31,6 +31,7 @@ svg.cabinet { display: block; width: 100%; height: auto; overflow: visible; }
 .chapter-grid > * { min-width: 0; }
 .fig.once { max-width: none; margin: 0; }
 .fig svg { display: block; width: 100%; height: auto; }
+.fig svg.cropped .sheet { display: none; }
 .fig figcaption, .stage figcaption { font-family: var(--mono); font-size: var(--t-mono); color: var(--grey); line-height: 1.5; margin-top: 12px; max-width: 70ch; }
 
 /* how it works: the lifecycle chapter */
