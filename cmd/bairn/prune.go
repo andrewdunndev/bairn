@@ -412,10 +412,11 @@ func checkOne(root string, e state.PruneEntry, dry bool, sum *pruneSummary, logg
 // sidecar is the .xmp beside the resolved media path, when prune should
 // delete it: bairn uploaded it to Immich (only a feed-video's sidecar is
 // sent; any other .xmp is someone else's file), it is present and
-// contained, and not newer than the upload. A newer one was written
-// after Immich last saw the entry, so it is the only copy and stays
-// (nil FileInfo, nil error), as does a missing one (errNoFile is folded
-// into the same).
+// contained, not newer than the upload, and the upload was not answered
+// "duplicate". Immich drops the sidecarData of a duplicate, and a newer
+// sidecar was written after Immich last saw the entry: either way it is
+// the only copy and stays (nil FileInfo, nil error), as does a missing
+// one (errNoFile is folded into the same).
 func sidecar(root, media string, e state.PruneEntry) (string, fs.FileInfo, error) {
 	if e.Source != string(asset.SourceFeedVideo) {
 		return "", nil, nil
@@ -426,7 +427,7 @@ func sidecar(root, media string, e state.PruneEntry) (string, fs.FileInfo, error
 		return "", nil, nil
 	case err != nil:
 		return "", nil, err
-	case xfi.ModTime().After(e.UploadedAt):
+	case e.ImmichStatus == "duplicate", xfi.ModTime().After(e.UploadedAt):
 		return "", nil, nil
 	}
 	return xp, xfi, nil

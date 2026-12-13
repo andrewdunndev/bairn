@@ -176,7 +176,8 @@ summary, the state file, filename layout and embedded metadata are in
   bytes and stamps the result in state; it deletes nothing. With no
   such sink configured, `verify` and `prune` exit nonzero.
 - `bairn prune [--apply]` deletes the local copy of entries Immich is
-  verified to hold. It is a dry run unless `--apply`, and the real prune
+  verified to hold (a video's `.xmp` stays if Immich answered its upload
+  "duplicate", since Immich discards that sidecar). It is a dry run unless `--apply`, and the real prune
   is operator-gated: run it only after a restore drill, and run `verify`
   then a `prune` dry run first. See `docs/configuration.md`.
 - `bairn repair pruned [--dry-run] [ID...]` undoes a prune by Famly

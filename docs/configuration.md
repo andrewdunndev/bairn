@@ -333,10 +333,14 @@ refused and counted as an error; the same holds for the `.xmp` sidecar.
 The unlink opens each directory without following symlinks.
 
 The `.xmp` sidecar is deleted only when bairn uploaded it to Immich:
-source `feed-video`, with the sidecar present at upload. A sidecar
-modified after `uploadedAt` was never sent and is kept. For every other
-source (a photo embeds its XMP and has no bairn sidecar) any `.xmp`
-beside the media belongs to another tool (digiKam, darktable) and is
+source `feed-video`, with the sidecar present at upload and
+`immichStatus` not `duplicate`. Immich discards the sidecar of a
+duplicate upload, so that local file is the only copy and is kept; so is a
+sidecar modified after `uploadedAt`, which was never sent. The media is
+pruned either way. A later re-download of the video (after `repair
+pruned`) may rewrite a kept sidecar with the post's current text. For
+every other source (a photo embeds its XMP and has no bairn sidecar) any
+`.xmp` beside the media belongs to another tool (digiKam, darktable) and is
 never touched, nor counted in `bytesFreed` or `wouldFreeBytes`.
 
 Per batch the order is: stamp `prunedAt` on every verified entry and
@@ -362,11 +366,13 @@ counts it as `pruned`, not `missingFile`.
 
 To get pruned files back, `bairn repair pruned [--dry-run] [ID...]`
 restores them from Famly. An entry whose file is still on disk just
-loses its tombstone (`unpruned`). An entry Famly no longer serves
-(`goneAt` set) is left alone and counted `notRestorable`: its copy lives
-in Immich or the backups. The rest are re-queued (`requeued`) and
+loses its tombstone (`unpruned`). An entry both pruned and already
+marked gone (`goneAt` set) is left alone and counted `notRestorable`: its
+copy lives in Immich or the backups. The rest are re-queued (`requeued`),
+including any whose post Famly no longer serves, and
 `bairn fetch --retry-failed` downloads them again without uploading, so
-Immich keeps one asset and the entry keeps its `immichAssetId`. A
+Immich keeps one asset and the entry keeps its `immichAssetId`; a post it
+does not find is counted `notFound`. A
 re-downloaded file whose bytes differ from `uploadSha1` is never pruned
 again: `prune` counts it as `localDiffers`. An id that is unknown or not
 pruned makes the exit code nonzero. `--dry-run` changes nothing.
