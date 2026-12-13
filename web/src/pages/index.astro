@@ -1,233 +1,105 @@
 ---
-import Layout from '../layouts/Layout.astro';
-import Hero from '@dunn.dev/reference/chrome/Hero.astro';
-import SectionLabel from '@dunn.dev/reference/chrome/SectionLabel.astro';
-import Split from '@dunn.dev/reference/chrome/Split.astro';
-import DiagramTrack from '@dunn.dev/reference/chrome/DiagramTrack.astro';
-import changelog from '../../../CHANGELOG.md?raw';
-import lifecycleSvg from '../figures/lifecycle.svg?raw';
-import vendorSvg from '../figures/vendor.svg?raw';
+import '@dunn.dev/reference/folio-guide/guide.css';
+import Site from '../layouts/Site.astro';
+import Figure from '@dunn.dev/reference/folio-guide/Figure.astro';
 
-// The download links follow the newest released CHANGELOG entry.
-const version = changelog.match(/^## \[(\d+\.\d+\.\d+)\]/m)?.[1];
-if (!version) throw new Error('CHANGELOG.md has no released version entry');
-const pkg = `https://gitlab.com/api/v4/projects/81980644/packages/generic/bairn/v${version}`;
 const repo = 'https://gitlab.com/dunn.dev/bairn';
-
-const cmd = {
-  login: `bairn login
-export FAMLY_EMAIL=you@example.com
-export FAMLY_PASSWORD=<your-password>`,
-  fetch: `# first run: the whole feed
-bairn fetch --max-pages 0
-# later runs: the newest 3 pages
-bairn fetch
-bairn status`,
-  immich: `export IMMICH_BASE_URL=https://photos.example/api
-export IMMICH_API_KEY=<your-key>
-bairn fetch --max-pages 0`,
-  verify: `bairn verify`,
-  prune: `bairn prune`,
-  pruneApply: `bairn prune --apply`,
-  undo: `bairn repair pruned --dry-run
-bairn repair pruned
-bairn fetch --retry-failed`,
-  binary: String.raw`base=${pkg}
-curl -fLO "$base/bairn-linux-amd64"
-curl -fLO "$base/bairn-linux-amd64.bundle"
-cosign verify-blob \
-  --bundle bairn-linux-amd64.bundle \
-  --certificate-identity-regexp '^https://gitlab.com/dunn.dev/bairn//\.gitlab-ci\.yml@refs/tags/.+$' \
-  --certificate-oidc-issuer https://gitlab.com \
-  bairn-linux-amd64 &&
-sudo install -m 0755 bairn-linux-amd64 /usr/local/bin/bairn`,
-  container: String.raw`docker run --rm \
-  -e FAMLY_EMAIL -e FAMLY_PASSWORD \
-  -v ~/Pictures/bairn:/data \
-  registry.gitlab.com/dunn.dev/bairn/cli:latest \
-  fetch --max-pages 0`,
-  source: `git clone https://gitlab.com/dunn.dev/bairn.git
-cd bairn
-make build   # produces bin/bairn`,
-};
+const steps = [
+  { id: 'login', mark: '1 · log in', head: 'Log in once', cmd: 'bairn login',
+    body: 'bairn checks your Famly email and password. Fetch reads them from the environment, so bairn can log in again when Famly rejects the session it stored.' },
+  { id: 'fetch', mark: '2 · fetch', head: 'Fetch the feed', cmd: 'bairn fetch --max-pages 0',
+    body: 'The first run walks the whole history; later runs read the newest three pages. A state file records what is done, so a rerun skips it.' },
+  { id: 'immich', mark: '3 · Immich, optional', head: 'Upload to Immich', cmd: 'bairn fetch --max-pages 0',
+    body: 'With <code>IMMICH_BASE_URL</code> and <code>IMMICH_API_KEY</code> exported, each fetch also uploads what it saves, tagged bairn. Walk the history once more to upload what is already on disk. The disk copy stays the archive.' },
+  { id: 'verify', mark: '4 · verify', head: 'Check Immich holds it', cmd: 'bairn verify',
+    body: 'bairn asks Immich whether it holds the exact bytes of each upload, under the same asset and not in the trash. It deletes nothing.' },
+  { id: 'prune', mark: '5 · prune', head: 'Free the disk', cmd: 'bairn prune',
+    body: 'Prune deletes the local copies verify confirmed, asking Immich again first. On its own it is a dry run. It checks Immich only, so back up Immich and test a restore before you add <code>--apply</code>.' },
+  { id: 'undo', mark: '6 · undo', head: 'Undo a prune', cmd: 'bairn repair pruned',
+    body: 'Pruned files are queued again, and <code>fetch --retry-failed</code> downloads them from Famly while Famly still serves the post. Nothing is uploaded twice.' },
+];
 ---
-<Layout description="bairn copies your child's photos and videos from a Famly nursery feed to your own disk, with the caption, the educator and the date kept with each file, and can upload them to your own Immich.">
-  <Hero title="bairn" eyebrow="photo archive · cli">
-    <p>
-      bairn copies your child's photos and videos from a Famly nursery
-      feed onto your own disk. The caption, the educator's name and the
-      date go with each file: inside each photo as EXIF and XMP, and in
-      an <code>.xmp</code> sidecar beside each video.
-    </p>
-    <p>
-      It runs on your machine with your own Famly login, and it can
-      also upload everything to your own Immich.
-    </p>
-    <pre slot="aside" class="code-block" set:text={`${cmd.login}\nbairn fetch --max-pages 0`} />
-    <Fragment slot="actions">
-      <a class="cta-primary" href="#install">Install</a>
-      <a class="cta-secondary" href={repo}>Source on GitLab</a>
-    </Fragment>
-  </Hero>
-
-  <section class="section" id="lifecycle">
-    <SectionLabel label="Lifecycle" />
-    <DiagramTrack caption="where each file lives, step by step">
+<Site description="bairn copies your child's photos and videos from a Famly nursery feed to your own disk, with the caption, the educator and the date kept with each file, and can upload them to your own Immich.">
+  <header class="cover">
+    <div class="wrap">
       <div>
-        <SectionLabel as="h3" label="Log in" meta="1" />
-        <p class="section-prose">
-          <code>bairn login</code> asks for your Famly email and password
-          and checks that they work. Fetch runs read
-          the same credentials from the environment, so bairn can log in
-          again whenever Famly rejects its stored session. An account
-          with MFA sets <code>FAMLY_ACCESS_TOKEN</code> instead.
+        <p class="folio">Photo archive</p>
+        <h1 class="display">bairn</h1>
+        <p class="deck">bairn copies your child's photos and videos from a <a href="https://www.famly.co/" rel="external">Famly</a> nursery feed to your own disk, with the caption, the educator and the date kept in each file. It can also upload them to your own <a href="https://immich.app/" rel="external">Immich</a>. <a href="/setup/">Install it</a> or read the <a href={repo} rel="external">source</a>.</p>
+        <p class="cta-row">
+          <a class="cta" href="/setup/">Install</a>
+          <a href="#how">How it works</a>
+          <a href={repo} rel="external">Source</a>
         </p>
-        <pre class="code-block" set:text={cmd.login} />
+        <p class="scroll-cue">What it does, below</p>
       </div>
-      <div>
-        <SectionLabel as="h3" label="Fetch" meta="2" />
-        <p class="section-prose">
-          <code>bairn fetch</code> walks the feed from the newest post and
-          stops after three pages. Give it <code>--max-pages 0</code> once
-          to walk the whole history. Files land in dated folders under
-          <code>$XDG_DATA_HOME/bairn/assets</code>, and a state file
-          records what is done, so a rerun skips it. Exit 0 means nothing
-          was left over; on 1, run it again to retry.
-        </p>
-        <pre class="code-block" set:text={cmd.fetch} />
-      </div>
-      <div data-step="2">
-        <SectionLabel as="h3" label="Upload to Immich" meta="optional" />
-        <p class="section-prose">
-          With an Immich URL and API key set, each fetch also uploads what
-          it saves, tagged <code>bairn</code>, and any saved file in the
-          pages it walks that is not uploaded yet. Walk the whole history
-          once more to upload what you already fetched. The disk copy
-          stays the archive. bairn
-          needs Immich v3.0.2 or later, and the key needs
-          <code>asset.upload</code>, <code>tag.create</code> and
-          <code>tag.asset</code>; albums need
-          <a href={`${repo}/-/blob/main/docs/configuration.md`}>three more</a>.
-        </p>
-        <pre class="code-block" set:text={cmd.immich} />
-      </div>
-      <div data-step="3">
-        <SectionLabel as="h3" label="Verify" meta="3" />
-        <p class="section-prose">
-          <code>bairn verify</code> asks Immich whether it holds the exact
-          bytes of each uploaded file, under the same asset and not in the
-          trash, and records each answer in the state file. It deletes
-          nothing.
-        </p>
-        <pre class="code-block" set:text={cmd.verify} />
-      </div>
-      <div>
-        <SectionLabel as="h3" label="Prune" meta="4" />
-        <p class="section-prose">
-          <code>bairn prune</code> frees disk by deleting the local copies
-          verify confirmed. On its own it is a dry run that reports what
-          it would delete; <code>--apply</code> deletes. Before each delete
-          it asks Immich again and checks that the file still matches the
-          bytes it uploaded, and it never deletes outside the save folder.
-        </p>
-        <pre class="code-block" set:text={cmd.prune} />
-        <p class="section-prose">
-          Prune checks Immich only, not your backup. Back up your Immich
-          library and check you can restore from that backup before
-          <code>--apply</code>: after it, the copy bairn kept of each
-          pruned file is the one in Immich.
-        </p>
-        <pre class="code-block" set:text={cmd.pruneApply} />
-      </div>
-      <div data-step="4">
-        <SectionLabel as="h3" label="Undo a prune" meta="5" />
-        <p class="section-prose">
-          <code>bairn repair pruned</code> queues pruned files again, and
-          <code>bairn fetch --retry-failed</code> downloads them from Famly.
-          Nothing is uploaded twice: each entry keeps its Immich asset. A
-          post Famly no longer serves can't be downloaded again, and the
-          retry counts it as <code>notFound</code>; its copy lives in
-          Immich and your backups.
-        </p>
-        <pre class="code-block" set:text={cmd.undo} />
-      </div>
-      <Fragment slot="figure" set:html={lifecycleSvg} />
-    </DiagramTrack>
-  </section>
+      <div class="cover-fig"></div>
+    </div>
+  </header>
 
-  <section class="section" id="install">
-    <SectionLabel label="Install" meta={`v${version}`} />
-    <Split>
-      <p class="section-prose">
-        Each release ships binaries for linux/amd64, linux/arm64 and
-        darwin/arm64, each with a keyless cosign signature bundle beside
-        it. Check the signature before you run the binary, and don't run
-        it if the check fails. The
-        <a href={`${repo}/-/releases`}>release page</a> links each
-        binary's SBOM and SLSA provenance;
-        <a href={`${repo}/-/blob/main/SECURITY.md`}>SECURITY.md</a> shows
-        how to check the provenance too.
-      </p>
-      <pre slot="aside" class="code-block" set:text={cmd.binary} />
-    </Split>
-    <Split>
-      <p class="section-prose">
-        The container image holds the same signed binary and is built for
-        linux/amd64 only; an arm64 host takes the arm64 binary. It runs in
-        <code>/data</code>, where the photos, the state file and the
-        session file land, so mount a directory there.
-      </p>
-      <p class="section-prose">
-        To build from source you need Go 1.26 or later.
-      </p>
-      <Fragment slot="aside">
-        <pre class="code-block" set:text={cmd.container} />
-        <pre class="code-block" set:text={cmd.source} />
-      </Fragment>
-    </Split>
-  </section>
-
-  <section class="section">
-    <SectionLabel label="Why it exists" />
-    <Split>
-      <p class="section-prose">
-        In the Famly app, a photo lives in a feed the service hosts. Once
-        bairn saves it, it is a file on your disk with its caption,
-        educator and date attached, and an outage, a closed account or a
-        changed API at Famly no longer reaches it.
-      </p>
-      <p class="section-prose">
-        bairn uses the parent-side API the Famly apps use: the REST feed
-        for photos and videos, and GraphQL only to log in. It runs on your login, for one household, at the pace of
-        one person using the app.
-        <a href={`${repo}/-/blob/main/NOTICE.md`}>NOTICE.md</a> sets out
-        the conditions, and
-        <a href="https://andrew.dunn.dev/writing/progressive-vendor-stance/">a
-        progressive vendor stance</a> makes the longer argument.
-      </p>
-      <div slot="aside" class="cat-explainer" style="--fig-w: 25rem">
-        <Fragment set:html={vendorSvg} />
-        <p>Whatever happens at Famly stops at your disk.</p>
+  <section class="sec out" id="what">
+    <div class="wrap chapter-grid">
+      <div class="prose">
+        <h2>What it does</h2>
+        <p>In the Famly app, a photo lives in a feed the service hosts. Once bairn saves it, it is a file on your disk, and an outage, a closed account or a changed API at Famly no longer reaches it.</p>
+        <p>The caption, the educator's name and the date go with each file: inside each photo as EXIF and XMP, and in an <code>.xmp</code> sidecar beside each video. Files land in dated folders, readable only by you.</p>
+        <p>It runs on your machine with your own login, and reads the REST feed the parent app uses. It calls GraphQL only to log in.</p>
       </div>
-    </Split>
-  </section>
-
-  <section class="section">
-    <SectionLabel label="Who it's for" />
-    <div class="flow" data-flow="single">
-      <p class="section-prose">
-        A parent or household admin whose child's nursery uses Famly and
-        who wants their own copy of every photo and video, kept on a
-        laptop or a small home server and run from a terminal or a
-        scheduled job. It has been tested against one household's account
-        so far.
-      </p>
-      <p class="section-prose">
-        It is an archive, not a privacy filter: everything Famly exposes
-        about a photo goes into the file, and files are saved readable
-        only by you (mode 0600). One binary serves one household with one
-        login.
-      </p>
+      <figure class="fig once" data-fig="what">
+        <div class="pan"><div class="stage-inner"></div></div>
+        <figcaption><span class="cap-mark">Fig.</span> One post becomes files on your disk, its details written into them.</figcaption>
+      </figure>
     </div>
   </section>
-</Layout>
+
+  <section class="sec sec-how" id="how">
+    <div class="chapter" data-fig="lifecycle">
+      <div class="wrap chapter-grid">
+        <div class="chapter-text prose">
+          <h2>How it works</h2>
+          {steps.map(s => (
+            <article class="step" id={s.id}>
+              <p class="mark">{s.mark}</p>
+              <h3>{s.head}</h3>
+              <p set:html={s.body} />
+              <pre><code>{s.cmd}</code></pre>
+            </article>
+          ))}
+        </div>
+        <figure class="stage">
+          <div class="stage-inner"></div>
+          <figcaption><span class="cap-mark">Fig.</span> Where one photo is at each step, and what the state file says.</figcaption>
+        </figure>
+      </div>
+    </div>
+  </section>
+
+  <section class="sec out" id="limits">
+    <div class="wrap prose split">
+      <div>
+        <h2>Limits</h2>
+        <p>It is an archive, not a privacy filter: everything Famly exposes about a photo goes into the file. One binary serves one household with one login, at the pace of one person using the app. It has been tested against one household's account so far.</p>
+        <p>The container image is built for amd64 only. <a href={`${repo}/-/blob/main/NOTICE.md`} rel="external">NOTICE.md</a> sets out the conditions of use.</p>
+      </div>
+      <div>
+        <h2>What you need</h2>
+        <ul class="key-list">
+          <li>A Famly parent login. An account with MFA sets <code>FAMLY_ACCESS_TOKEN</code> instead.</li>
+          <li>Linux on amd64 or arm64, or a Mac with Apple silicon.</li>
+          <li><a href="https://docs.sigstore.dev/cosign/system_config/installation/" rel="external">cosign</a>, to check the binary's signature.</li>
+          <li>For uploads, Immich v3.0.2 or later and an API key with <code>asset.upload</code>, <code>tag.create</code> and <code>tag.asset</code>.</li>
+        </ul>
+      </div>
+    </div>
+  </section>
+
+  <section class="sec out" id="next">
+    <div class="wrap">
+      <ul class="next">
+        <li><p class="kicker">Setup</p><a href="/setup/">Install</a><p>Install bairn and run each step.</p></li>
+        <li><p class="kicker">Background</p><a href="https://andrew.dunn.dev/writing/progressive-vendor-stance/" rel="external">A progressive vendor stance</a><p>The argument behind how bairn uses Famly's API.</p></li>
+        <li><p class="kicker">Code</p><a href={repo} rel="external">Source</a><p>The Go source, releases and changelog.</p></li>
+      </ul>
+    </div>
+  </section>
+</Site>

@@ -1,0 +1,30 @@
+---
+import FolioLayout from '@dunn.dev/reference/folio-site/FolioLayout.astro';
+import favicon from '../../public/favicon.svg?raw';
+import brand from '../../../brand.png';
+import '../styles/site.css';
+
+interface Props {
+  description: string;
+  title?: string;
+}
+
+const nav = [
+  { href: '/setup/', label: 'Install' },
+  { href: 'https://gitlab.com/dunn.dev/bairn', label: 'Source' },
+];
+const ogImage = new URL(brand.src, Astro.site);
+---
+<FolioLayout name="bairn" nav={nav} mark={favicon} {...Astro.props}>
+  <Fragment slot="head">
+    <meta property="og:image" content={ogImage} />
+    <meta property="og:image:width" content={String(brand.width)} />
+    <meta property="og:image:height" content={String(brand.height)} />
+  </Fragment>
+  <slot />
+  <Fragment slot="colophon">
+    <p>bairn.dunn.dev · photo archive · MIT · <a href="https://gitlab.com/dunn.dev/bairn" rel="external">source</a></p>
+    <p>Isometric solids follow anatomy (MIT); the drafting sheets follow dimensional-drawing (MIT). Type is <a href="https://vercel.com/font" rel="external">Geist</a> (OFL).</p>
+  </Fragment>
+  <script>import '../scripts/walk.js';</script>
+</FolioLayout>

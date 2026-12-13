@@ -1,0 +1,35 @@
+---
+import mark from '../../public/favicon.svg?raw';
+
+interface Props {
+  label: string;
+  items: { id: string; label: string }[];
+}
+const { label, items } = Astro.props;
+---
+<nav class="sheet-index" aria-label={label}>
+  <div class="wrap">
+    <a class="sheet-home" href="/" aria-label="bairn, home"><span aria-hidden="true" set:html={mark} /></a>
+    <ol>
+      {items.map(i => <li><a href={`#${i.id}`}>{i.label}</a></li>)}
+    </ol>
+  </div>
+</nav>
+<script is:inline>
+  addEventListener("DOMContentLoaded", () => {
+    const links = [...document.querySelectorAll('.sheet-index ol a')];
+    const seen = new Map();
+    links.forEach(a => {
+      const el = document.getElementById(a.hash.slice(1));
+      if (el) seen.set(el, a.hash);
+    });
+    const spy = () => {
+      let cur;
+      seen.forEach((hash, el) => { if (el.getBoundingClientRect().top <= innerHeight * 0.45) cur = hash; });
+      links.forEach(a => a.hash === cur ? a.setAttribute('aria-current', 'location') : a.removeAttribute('aria-current'));
+    };
+    addEventListener('scroll', spy, { passive: true });
+    addEventListener('resize', spy);
+    spy();
+  });
+</script>

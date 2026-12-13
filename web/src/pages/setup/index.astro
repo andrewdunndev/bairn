@@ -1,0 +1,150 @@
+---
+import Site from '../../layouts/Site.astro';
+import SheetIndex from '../../components/SheetIndex.astro';
+import changelog from '../../../../CHANGELOG.md?raw';
+
+// The download links follow the newest released CHANGELOG entry.
+const version = changelog.match(/^## \[(\d+\.\d+\.\d+)\]/m)?.[1];
+if (!version) throw new Error('CHANGELOG.md has no released version entry');
+const pkg = `https://gitlab.com/api/v4/projects/81980644/packages/generic/bairn/v${version}`;
+const repo = 'https://gitlab.com/dunn.dev/bairn';
+
+const cmd = {
+  binary: String.raw`base=${pkg}
+curl -fLO "$base/bairn-linux-amd64"
+curl -fLO "$base/bairn-linux-amd64.bundle"
+cosign verify-blob \
+  --bundle bairn-linux-amd64.bundle \
+  --certificate-identity-regexp '^https://gitlab.com/dunn.dev/bairn//\.gitlab-ci\.yml@refs/tags/.+$' \
+  --certificate-oidc-issuer https://gitlab.com \
+  bairn-linux-amd64 &&
+sudo install -m 0755 bairn-linux-amd64 /usr/local/bin/bairn`,
+  container: String.raw`mkdir -p ~/Pictures/bairn
+docker run --rm --user "$(id -u):$(id -g)" \
+  -e FAMLY_EMAIL -e FAMLY_PASSWORD \
+  -v ~/Pictures/bairn:/data \
+  registry.gitlab.com/dunn.dev/bairn/cli:latest \
+  fetch --max-pages 0`,
+  source: `git clone https://gitlab.com/dunn.dev/bairn.git
+cd bairn
+make build   # produces bin/bairn`,
+  login: `bairn login
+export FAMLY_EMAIL=you@example.com
+export FAMLY_PASSWORD=<your-password>`,
+  fetch: `# first run: the whole feed
+bairn fetch --max-pages 0
+# later runs: the newest 3 pages
+bairn fetch
+bairn status`,
+  immich: `export IMMICH_BASE_URL=https://photos.example/api
+export IMMICH_API_KEY=<your-key>
+bairn fetch --max-pages 0`,
+  verify: `bairn verify`,
+  prune: `bairn prune`,
+  pruneApply: `bairn prune --apply`,
+  undo: `bairn repair pruned --dry-run
+bairn repair pruned
+bairn fetch --retry-failed`,
+};
+
+const sections = [
+  { id: 'binary', label: 'Binary' },
+  { id: 'container', label: 'Container' },
+  { id: 'source', label: 'From source' },
+  { id: 'login', label: 'Log in' },
+  { id: 'fetch', label: 'Fetch' },
+  { id: 'immich', label: 'Immich' },
+  { id: 'verify', label: 'Verify' },
+  { id: 'prune', label: 'Prune' },
+  { id: 'undo', label: 'Undo a prune' },
+];
+---
+<Site title="Install" description="Install bairn, check its signature, and run each step: log in, fetch, upload to Immich, verify, prune and undo.">
+  <div class="setup">
+    <header class="wrap page-head head-grid">
+      <div>
+        <p class="folio">Setup · v{version}</p>
+        <h1 class="page-title">Install</h1>
+        <p class="deck">Install one binary, then run the steps in order with your own Famly login and Immich details in place of the examples.</p>
+      </div>
+      <div class="head-mark" aria-hidden="true"></div>
+    </header>
+    <SheetIndex label="Sections" items={sections} />
+    <div class="wrap page prose">
+      <section class="setup-sec proc" id="binary">
+        <h2>Binary</h2>
+        <div class="proc-body">
+          <p>Each release ships binaries for linux/amd64, linux/arm64 and darwin/arm64, each with a keyless cosign signature bundle beside it. The install below runs only if the signature check passes. On arm64 Linux or a Mac, put <code>bairn-linux-arm64</code> or <code>bairn-darwin-arm64</code> in place of <code>bairn-linux-amd64</code>.</p>
+          <pre set:text={cmd.binary} />
+          <p>The <a href={`${repo}/-/releases`} rel="external">release page</a> links each binary's SBOM and SLSA provenance; <a href={`${repo}/-/blob/main/SECURITY.md`} rel="external">SECURITY.md</a> shows how to check the provenance too.</p>
+        </div>
+      </section>
+
+      <section class="setup-sec proc" id="container">
+        <h2>Container</h2>
+        <div class="proc-body">
+          <p>The image holds the same signed binary and is built for linux/amd64 only; an arm64 host takes the arm64 binary. It works in <code>/data</code>, where the photos, the state file and the session file land, so mount a folder there. Create the folder first and run as yourself, so the files stay yours. With <code>FAMLY_EMAIL</code> and <code>FAMLY_PASSWORD</code> exported, as in <a href="#login">Log in</a>:</p>
+          <pre set:text={cmd.container} />
+        </div>
+      </section>
+
+      <section class="setup-sec proc" id="source">
+        <h2>From source</h2>
+        <div class="proc-body">
+          <p>You need Go 1.26 or later.</p>
+          <pre set:text={cmd.source} />
+        </div>
+      </section>
+
+      <section class="setup-sec proc" id="login">
+        <h2>Log in</h2>
+        <div class="proc-body">
+          <p><code>bairn login</code> asks for your Famly email and password and checks that they work. Fetch runs read the same credentials from the environment, so bairn can log in again whenever Famly rejects its stored session. An account with MFA sets <code>FAMLY_ACCESS_TOKEN</code> instead.</p>
+          <pre set:text={cmd.login} />
+        </div>
+      </section>
+
+      <section class="setup-sec proc" id="fetch">
+        <h2>Fetch</h2>
+        <div class="proc-body">
+          <p><code>bairn fetch</code> walks the feed from the newest post and stops after three pages. Give it <code>--max-pages 0</code> once to walk the whole history. Files land in dated folders under <code>$XDG_DATA_HOME/bairn/assets</code>, and a state file records what is done, so a rerun skips it. Exit 0 means nothing was left over; on 1, run it again to retry.</p>
+          <pre set:text={cmd.fetch} />
+        </div>
+      </section>
+
+      <section class="setup-sec proc" id="immich">
+        <h2>Immich</h2>
+        <div class="proc-body">
+          <p>With an Immich URL and API key set, each fetch also uploads what it saves, tagged <code>bairn</code>, and any saved file in the pages it walks that is not uploaded yet. Walk the whole history once more to upload what you already fetched. The disk copy stays the archive. bairn needs Immich v3.0.2 or later, and the key needs <code>asset.upload</code>, <code>tag.create</code> and <code>tag.asset</code>; albums need <a href={`${repo}/-/blob/main/docs/configuration.md`} rel="external">three more</a>.</p>
+          <pre set:text={cmd.immich} />
+        </div>
+      </section>
+
+      <section class="setup-sec proc" id="verify">
+        <h2>Verify</h2>
+        <div class="proc-body">
+          <p><code>bairn verify</code> asks Immich whether it holds the exact bytes of each uploaded file, under the same asset and not in the trash, and records each answer in the state file. It deletes nothing.</p>
+          <pre set:text={cmd.verify} />
+        </div>
+      </section>
+
+      <section class="setup-sec proc" id="prune">
+        <h2>Prune</h2>
+        <div class="proc-body">
+          <p><code>bairn prune</code> frees disk by deleting the local copies verify confirmed. On its own it is a dry run that reports what it would delete; <code>--apply</code> deletes. Before each delete it asks Immich again and checks that the file still matches the bytes it uploaded, and it never deletes outside the save folder.</p>
+          <pre set:text={cmd.prune} />
+          <p>Prune checks Immich only, not your backup. Back up your Immich library and check you can restore from that backup before <code>--apply</code>: after it, the copy bairn kept of each pruned file is the one in Immich.</p>
+          <pre set:text={cmd.pruneApply} />
+        </div>
+      </section>
+
+      <section class="setup-sec proc" id="undo">
+        <h2>Undo a prune</h2>
+        <div class="proc-body">
+          <p><code>bairn repair pruned</code> queues pruned files again, and <code>bairn fetch --retry-failed</code> downloads them from Famly. Nothing is uploaded twice: each entry keeps its Immich asset. A post Famly no longer serves can't be downloaded again, and the retry counts it as <code>notFound</code>; its copy lives in Immich and your backups.</p>
+          <pre set:text={cmd.undo} />
+        </div>
+      </section>
+    </div>
+  </div>
+</Site>
