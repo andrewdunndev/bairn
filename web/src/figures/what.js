@@ -44,5 +44,5 @@ export default function (mount, kit) {
   f.part(...L.immich, 'Immich', 'optional, tagged bairn', { ghost: true, at: [0.75, 0.9] });
   f.flow(L.toImmich, { at: [0.75, 1], faint: true });
 
-  return { n: 1, update: f.update, alt };
+  return { n: 1, update: f.update, alt: alt };
 }

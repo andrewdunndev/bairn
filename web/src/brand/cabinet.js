@@ -42,6 +42,10 @@ export function cabinet(mount, { still = false } = {}) {
     g.appendChild(c);
     return c;
   });
+  /* the one brand colour travels with the drawing, as a mark carries its own */
+  for (const face of cards[4].querySelectorAll('polygon')) {
+    face.style.fill = face.matches(':nth-of-type(1)') ? '#3e5637' : face.matches(':nth-of-type(2)') ? '#34482e' : '#4a6741';
+  }
   put({ x: 100, y: 53, z: 110, w: P, d: 2, h: 20 });
   put({ x: 100 + P, y: 6, z: 108, w: 3, d: 51, h: 44 });
   put({ x: 103 + P, y: 24, z: 138, w: 3, d: 15, h: 5 });
