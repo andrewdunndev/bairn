@@ -21,7 +21,7 @@
 #     -v ~/Pictures/bairn:/data \
 #     registry.gitlab.com/dunn.dev/bairn/cli:latest fetch --max-pages 1
 
-FROM registry.gitlab.com/dunn.dev/pipeline/ci-runtime-go:4.18.1@sha256:fc591087713e4dbac8f4fff2d651a48f3749edd292ee59040e0389a584c87b5e
+FROM registry.gitlab.com/dunn.dev/pipeline/ci-runtime-go:4.20.0@sha256:c621e37ae3d9a0311ffff7779f14281b136056f7ae6fe2c212af483c45755ffc
 
 ARG VERSION=dev
 ARG TARGETARCH=amd64
