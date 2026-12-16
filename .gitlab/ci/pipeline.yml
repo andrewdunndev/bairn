@@ -30,7 +30,7 @@ audit:
 # default kept it off merge_request_event pipelines.
 test:
   stage: test
-  image: registry.gitlab.com/dunn.dev/pipeline/ci-go:4.20.0@sha256:fe242cc4db74ba8cd7bbd9a17dd17d1eb698556b75a206e3bdc73d3d68585b4a
+  image: registry.gitlab.com/dunn.dev/pipeline/ci-go:4.21.0@sha256:1383045173f31e851c91dc9d12665a358814800db85dc357fe959c866559134a
   rules:
     - if: '$CI_PIPELINE_SOURCE == "merge_request_event"'
     - if: '$CI_PIPELINE_SOURCE == "push"'
@@ -51,7 +51,7 @@ test:
 # release and re-tag.
 stamp-check:
   stage: package
-  image: registry.gitlab.com/dunn.dev/pipeline/ci-go:4.20.0@sha256:fe242cc4db74ba8cd7bbd9a17dd17d1eb698556b75a206e3bdc73d3d68585b4a
+  image: registry.gitlab.com/dunn.dev/pipeline/ci-go:4.21.0@sha256:1383045173f31e851c91dc9d12665a358814800db85dc357fe959c866559134a
   interruptible: false
   needs:
     - job: package
