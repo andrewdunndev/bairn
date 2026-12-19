@@ -1,7 +1,7 @@
 # Thin runtime layer for bairn. Pairs with the catalog's
 # container-image template in `from_artifacts: true` mode: the
 # go-release-binary job builds + cosign-signs the binary, this
-# Containerfile COPYs it onto ci-runtime-go (UBI micro). The
+# Containerfile COPYs it onto ci-runtime-go (Fedora on scratch). The
 # binary verifiable via `cosign verify-blob` is byte-for-byte the
 # binary inside the container.
 #
