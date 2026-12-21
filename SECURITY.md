@@ -59,34 +59,61 @@ never stored by bairn; its scope is exactly `asset.upload`, `album.read`,
 Each tagged release ships, per binary:
 
 - A SHA-256 file (`<binary>.sha256`).
-- A keyless cosign signature bundle (`<binary>.bundle`) in the
-  generic package registry, at
-  `https://gitlab.com/api/v4/projects/dunn.dev%2Fbairn/packages/generic/bairn/<tag>/<binary>.bundle`
-  (it is not linked from the Release page).
-- A CycloneDX SBOM (`<binary>.sbom.json`) linked from the Release
-  page.
-- A SLSA v1.0 provenance attestation
-  (`<binary>.sigstore.json`) linked from the Release page.
+- A cosign signature bundle (`<binary>.bundle`).
+- A CycloneDX SBOM (`<binary>.sbom.json`).
+- A SLSA v1.0 provenance attestation. It is also named
+  `<binary>.bundle`, but sits in a separate `provenance` package, so
+  save it under another name.
+
+The GitLab Release page links all of them. The GitHub release carries
+the same files, with the provenance under a name of its own. The container image,
+`registry.gitlab.com/dunn.dev/bairn/cli:<tag>`, is signed too.
+
+From v0.9.3 on, all of these signatures are made with the dunn.dev
+signing key. v0.9.2 and older are signed keyless; verify them with the
+commands in the
+[v0.9.2 version of this file](https://gitlab.com/dunn.dev/bairn/-/blob/v0.9.2/SECURITY.md#supply-chain).
+
+Fetch the public key, a binary and its two bundles:
+
+    tag=v0.9.3
+    packages=https://gitlab.com/api/v4/projects/dunn.dev%2Fbairn/packages/generic
+    curl -fL -o estate.pub https://gitlab.com/dunn.dev/pipeline/-/raw/main/containers/estate.pub
+    curl -fLO "$packages/bairn/$tag/bairn-linux-amd64"
+    curl -fLO "$packages/bairn/$tag/bairn-linux-amd64.bundle"
+    curl -fL -o bairn-linux-amd64.provenance.bundle "$packages/provenance/$tag/bairn-linux-amd64.bundle"
 
 Verify the binary signature:
 
     cosign verify-blob \
+      --key estate.pub \
+      --insecure-ignore-tlog=true \
       --bundle bairn-linux-amd64.bundle \
-      --certificate-identity-regexp '^https://gitlab.com/dunn.dev/bairn//\.gitlab-ci\.yml@refs/tags/.+$' \
-      --certificate-oidc-issuer https://gitlab.com \
       bairn-linux-amd64
 
 Verify the SLSA provenance:
 
     cosign verify-blob-attestation \
-      --bundle bairn-linux-amd64.sigstore.json \
+      --key estate.pub \
+      --insecure-ignore-tlog=true \
       --type slsaprovenance1 \
-      --certificate-identity-regexp '^https://gitlab.com/dunn.dev/bairn//\.gitlab-ci\.yml@refs/tags/.+$' \
-      --certificate-oidc-issuer https://gitlab.com \
+      --bundle bairn-linux-amd64.provenance.bundle \
       bairn-linux-amd64
 
-If a verification fails, do not run the binary. Open an issue on GitLab (issues are
-disabled on the GitHub mirror).
+Verify the container image:
+
+    cosign verify \
+      --key estate.pub \
+      --insecure-ignore-tlog=true \
+      registry.gitlab.com/dunn.dev/bairn/cli:v0.9.3
+
+These signatures are not recorded in a public transparency log, so the
+commands need `--insecure-ignore-tlog=true` and cosign prints a warning
+about it. The signature is still checked against the key.
+
+If a verification fails, do not run the binary or the image. Open an
+issue on [GitLab](https://gitlab.com/dunn.dev/bairn/-/issues) or
+[GitHub](https://github.com/andrewdunndev/bairn/issues).
 
 Build details are in [`.gitlab-ci.yml`](.gitlab-ci.yml) and in the
 catalog components it includes, at
