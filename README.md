@@ -248,7 +248,7 @@ account, with full EXIF and XMP embedded and reruns idempotent; other
 accounts are not yet covered. The Immich path is live-tested against
 the `IMMICH_VERSION` pin through `make pre-tag-check` before each
 tag. A weekly drift check compares Famly's response shapes against
-committed baselines. From v0.9.3 the release on GitHub carries the same
+committed baselines. From v0.10.0 the release on GitHub carries the same
 signed binaries, SBOMs and provenance as the one on GitLab; older GitHub
 releases carry notes only. [SECURITY.md](./SECURITY.md) shows how to
 verify them.

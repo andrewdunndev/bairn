@@ -12,7 +12,7 @@ additions.
 [kac]: https://keepachangelog.com/en/1.1.0/
 [semver]: https://semver.org/spec/v2.0.0.html
 
-## [0.9.3] - 2026-12-21
+## [0.10.0] - 2026-12-21
 
 No change to the bairn commands. This release changes how the files are
 signed and where you can download them.
@@ -786,8 +786,8 @@ If you upgraded to v0.4.3, downgrade to v0.4.5 or later.
   provenance, GitLab Release with all artifacts linked, OCI
   container image.
 
-[Unreleased]: https://gitlab.com/dunn.dev/bairn/-/compare/v0.9.3...main
-[0.9.3]: https://gitlab.com/dunn.dev/bairn/-/tags/v0.9.3
+[Unreleased]: https://gitlab.com/dunn.dev/bairn/-/compare/v0.10.0...main
+[0.10.0]: https://gitlab.com/dunn.dev/bairn/-/tags/v0.10.0
 [0.9.2]: https://gitlab.com/dunn.dev/bairn/-/tags/v0.9.2
 [0.9.1]: https://gitlab.com/dunn.dev/bairn/-/tags/v0.9.1
 [0.9.0]: https://gitlab.com/dunn.dev/bairn/-/tags/v0.9.0

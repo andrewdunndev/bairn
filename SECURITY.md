@@ -69,14 +69,14 @@ The GitLab Release page links all of them. The GitHub release carries
 the same files, with the provenance under a name of its own. The container image,
 `registry.gitlab.com/dunn.dev/bairn/cli:<tag>`, is signed too.
 
-From v0.9.3 on, all of these signatures are made with the dunn.dev
+From v0.10.0 on, all of these signatures are made with the dunn.dev
 signing key. v0.9.2 and older are signed keyless; verify them with the
 commands in the
 [v0.9.2 version of this file](https://gitlab.com/dunn.dev/bairn/-/blob/v0.9.2/SECURITY.md#supply-chain).
 
 Fetch the public key, a binary and its two bundles:
 
-    tag=v0.9.3
+    tag=v0.10.0
     packages=https://gitlab.com/api/v4/projects/dunn.dev%2Fbairn/packages/generic
     curl -fL -o estate.pub https://gitlab.com/dunn.dev/pipeline/-/raw/main/containers/estate.pub
     curl -fLO "$packages/bairn/$tag/bairn-linux-amd64"
@@ -105,7 +105,7 @@ Verify the container image:
     cosign verify \
       --key estate.pub \
       --insecure-ignore-tlog=true \
-      registry.gitlab.com/dunn.dev/bairn/cli:v0.9.3
+      registry.gitlab.com/dunn.dev/bairn/cli:v0.10.0
 
 These signatures are not recorded in a public transparency log, so the
 commands need `--insecure-ignore-tlog=true` and cosign prints a warning
