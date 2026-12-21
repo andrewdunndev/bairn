@@ -34,7 +34,7 @@ signed and where you can download them.
 - The provenance file is `<binary>.bundle` in the GitLab `provenance`
   package, was `<binary>.sigstore.json`. The signature has the same file
   name, so save the two under different names.
-- The runtime base image `ci-runtime-go` 4.18.1 to 5.0.0, which is built
+- The runtime base image `ci-runtime-go` 4.18.1 to 5.1.0, which is built
   on Fedora instead of UBI micro.
 - Verified against Immich 4.0.1, was 3.4.2. Immich v3.0.2 is still the
   oldest supported.
