@@ -126,7 +126,7 @@ include:
   # and arm64 hosts take the signed arm64 binary (or run the image
   # under emulation).
   #
-  # sign_image: true cosign-signs the pushed image by digest.
+  # The component signs the pushed image by digest with the estate key.
   - component: gitlab.com/dunn.dev/pipeline/container-image@5
     rules: *not-schedule
     inputs:
@@ -136,7 +136,6 @@ include:
       tag_pipeline: true
       from_artifacts: true
       multi_arch: false
-      sign_image: true
 
   # One-pager site at bairn.dunn.dev. Astro static build under web/,
   # shipped as a Cloudflare Worker with bound static assets. Build
