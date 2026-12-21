@@ -62,8 +62,8 @@ Optional Immich sink (uploads alongside disk save):
 | `BAIRN_TAG` | Immich tag put on every upload; no `/` | `bairn` |
 | `BAIRN_NO_TAG` | `1` turns tagging off | off |
 
-**Immich version: v3.0.2 or later.** bairn targets the Immich 3.x
-`/assets` upload contract, which no longer takes `deviceId` /
+**Immich version: v3.0.2 or later.** bairn targets the
+`/assets` upload contract of Immich 3.x and 4.x, which does not take `deviceId` /
 `deviceAssetId`; bairn does not send them, and 2.x servers that still
 require them are not supported. It is verified against the
 `IMMICH_VERSION` pin in the Makefile (albums and key permissions

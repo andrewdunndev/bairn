@@ -786,7 +786,7 @@ If you upgraded to v0.4.3, downgrade to v0.4.5 or later.
   provenance, GitLab Release with all artifacts linked, OCI
   container image.
 
-[Unreleased]: https://gitlab.com/dunn.dev/bairn/-/compare/v0.9.2...main
+[Unreleased]: https://gitlab.com/dunn.dev/bairn/-/compare/v0.9.3...main
 [0.9.3]: https://gitlab.com/dunn.dev/bairn/-/tags/v0.9.3
 [0.9.2]: https://gitlab.com/dunn.dev/bairn/-/tags/v0.9.2
 [0.9.1]: https://gitlab.com/dunn.dev/bairn/-/tags/v0.9.1
