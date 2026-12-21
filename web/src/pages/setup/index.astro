@@ -13,16 +13,17 @@ const cmd = {
   binary: String.raw`base=${pkg}
 curl -fLO "$base/bairn-linux-amd64"
 curl -fLO "$base/bairn-linux-amd64.bundle"
+curl -fL -o estate.pub https://gitlab.com/dunn.dev/pipeline/-/raw/main/containers/estate.pub
 cosign verify-blob \
+  --key estate.pub \
+  --insecure-ignore-tlog=true \
   --bundle bairn-linux-amd64.bundle \
-  --certificate-identity-regexp '^https://gitlab.com/dunn.dev/bairn//\.gitlab-ci\.yml@refs/tags/.+$' \
-  --certificate-oidc-issuer https://gitlab.com \
   bairn-linux-amd64 &&
 sudo mkdir -p /usr/local/bin &&
 sudo install -m 0755 bairn-linux-amd64 /usr/local/bin/bairn`,
   container: String.raw`mkdir -p ~/Pictures/bairn
 bairn() {
-  docker run --rm -it --user "$(id -u):$(id -g)" \
+  docker run --rm --user "$(id -u):$(id -g)" \
     -e FAMLY_EMAIL -e FAMLY_PASSWORD -e FAMLY_ACCESS_TOKEN \
     -e IMMICH_BASE_URL -e IMMICH_API_KEY \
     -v ~/Pictures/bairn:/data \
@@ -78,7 +79,7 @@ const sections = [
       <section class="setup-sec proc" id="binary">
         <h2>Binary</h2>
         <div class="proc-body">
-          <p>Each release ships binaries for linux/amd64, linux/arm64 and darwin/arm64, each with a keyless cosign signature bundle beside it. The install runs only if the signature check passes. On arm64 Linux or a Mac, put <code>bairn-linux-arm64</code> or <code>bairn-darwin-arm64</code> in place of <code>bairn-linux-amd64</code>.</p>
+          <p>Each release ships binaries for linux/amd64, linux/arm64 and darwin/arm64, each with a cosign signature bundle beside it, made with the dunn.dev signing key. The install runs only if the signature check passes. The signature is not in a public transparency log, so cosign prints a warning about that. On arm64 Linux or a Mac, put <code>bairn-linux-arm64</code> or <code>bairn-darwin-arm64</code> in place of <code>bairn-linux-amd64</code>.</p>
           <pre set:text={cmd.binary} />
           <p>The <a href={`${repo}/-/releases`} rel="external">release page</a> links each binary's SBOM and SLSA provenance; <a href={`${repo}/-/blob/main/SECURITY.md`} rel="external">SECURITY.md</a> shows how to check the provenance too.</p>
         </div>
@@ -89,7 +90,7 @@ const sections = [
         <div class="proc-body">
           <p>In place of the binary. The image holds the same signed binary and is built for linux/amd64 only; an arm64 host takes the arm64 binary. It works in <code>/data</code>, where the photos, the state file and the session file land, so mount a folder there. Create the folder first and run as yourself, so the files stay yours. On a host with SELinux enforcing, add <code>:Z</code> to the mount.</p>
           <pre set:text={cmd.container} />
-          <p>The function makes <code>bairn</code> in this shell run the container, so every command below works as written. The container keeps its state file in the mounted folder, apart from the one a binary install keeps. Stay with one of the two.</p>
+          <p>The function makes <code>bairn</code> in this shell run the container, so every command below works as written. It needs no terminal, so the same <code>docker run</code> line works in cron. <code>bairn login</code> takes the email and password from the environment here and can't prompt for them. The container keeps its state file in the mounted folder, apart from the one a binary install keeps. Stay with one of the two.</p>
         </div>
       </section>
 

@@ -12,6 +12,33 @@ additions.
 [kac]: https://keepachangelog.com/en/1.1.0/
 [semver]: https://semver.org/spec/v2.0.0.html
 
+## [0.10.0] - 2026-12-21
+
+No change to the bairn commands. This release changes how the files are
+signed and where you can download them.
+
+### Added
+
+- The GitHub release carries the signed binaries, SBOMs and provenance,
+  as the GitLab release does. Earlier GitHub releases carry notes only.
+
+### Changed
+
+- Binaries, provenance and the container image are signed with the
+  dunn.dev signing key, no longer keyless. If you verify releases,
+  replace `--certificate-identity-regexp` and `--certificate-oidc-issuer`
+  with `--key estate.pub --insecure-ignore-tlog=true`, with
+  [`estate.pub`](https://gitlab.com/dunn.dev/pipeline/-/raw/main/containers/estate.pub)
+  downloaded first. The commands are in `SECURITY.md`. v0.9.2 and older
+  still verify the old way.
+- The provenance file is `<binary>.bundle` in the GitLab `provenance`
+  package, was `<binary>.sigstore.json`. The signature has the same file
+  name, so save the two under different names.
+- The runtime base image `ci-runtime-go` 4.18.1 to 5.1.0, which is built
+  on Fedora instead of UBI micro.
+- Verified against Immich 4.0.1, was 3.4.2. Immich v3.0.2 is still the
+  oldest supported.
+
 ## [0.9.2] - 2026-12-13
 
 ### Fixed
@@ -759,7 +786,8 @@ If you upgraded to v0.4.3, downgrade to v0.4.5 or later.
   provenance, GitLab Release with all artifacts linked, OCI
   container image.
 
-[Unreleased]: https://gitlab.com/dunn.dev/bairn/-/compare/v0.9.2...main
+[Unreleased]: https://gitlab.com/dunn.dev/bairn/-/compare/v0.10.0...main
+[0.10.0]: https://gitlab.com/dunn.dev/bairn/-/tags/v0.10.0
 [0.9.2]: https://gitlab.com/dunn.dev/bairn/-/tags/v0.9.2
 [0.9.1]: https://gitlab.com/dunn.dev/bairn/-/tags/v0.9.1
 [0.9.0]: https://gitlab.com/dunn.dev/bairn/-/tags/v0.9.0

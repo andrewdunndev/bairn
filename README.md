@@ -2,10 +2,11 @@
 
 # bairn
 
+[![pipeline](https://gitlab.com/dunn.dev/bairn/badges/main/pipeline.svg)](https://gitlab.com/dunn.dev/bairn/-/pipelines)
 [![license](https://img.shields.io/badge/license-MIT-green)](LICENSE)
+[![built with GitLab](https://img.shields.io/badge/built_with-GitLab-FC6D26?logo=gitlab)](https://gitlab.com/dunn.dev/bairn)
 ![Go](https://img.shields.io/badge/lang-Go_1.26+-00ADD8?logo=go&logoColor=white)
 [![release](https://gitlab.com/dunn.dev/bairn/-/badges/release.svg)](https://gitlab.com/dunn.dev/bairn/-/releases)
-![Built with GitLab](https://img.shields.io/badge/built_with-GitLab-FC6D26?logo=gitlab)
 
 A personal archive tool for [Famly][famly]-using households. bairn
 pulls your kid's photos and videos from Famly's nursery feed and
@@ -186,6 +187,16 @@ summary, the state file, filename layout and embedded metadata are in
   each entry keeps its Immich receipt.
 - The state file is the tombstone for uploads: back it up with the archive.
 
+## Contributing
+
+Issues and changes are welcome on either forge:
+
+- GitLab (canonical): https://gitlab.com/dunn.dev/bairn (issues, merge requests)
+- GitHub (mirror): https://github.com/andrewdunndev/bairn (issues, pull requests)
+
+GitHub pull requests are landed through GitLab; the mirror then marks
+them merged.
+
 ## Developing
 
 `make test`, `make lint` and `make build` are the daily loop.
@@ -237,8 +248,10 @@ account, with full EXIF and XMP embedded and reruns idempotent; other
 accounts are not yet covered. The Immich path is live-tested against
 the `IMMICH_VERSION` pin through `make pre-tag-check` before each
 tag. A weekly drift check compares Famly's response shapes against
-committed baselines. GitHub releases on the mirror carry notes only;
-signed binaries, SBOMs and provenance live on the GitLab release.
+committed baselines. From v0.10.0 the release on GitHub carries the same
+signed binaries, SBOMs and provenance as the one on GitLab; older GitHub
+releases carry notes only. [SECURITY.md](./SECURITY.md) shows how to
+verify them.
 
 ## Architecture
 

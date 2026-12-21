@@ -3,6 +3,16 @@
 bairn is a personal household integration; contributions are welcome
 but the bar is "does this make my own cron run more reliably."
 
+## Where to contribute
+
+Issues and changes are welcome on either forge:
+
+- GitLab (canonical): https://gitlab.com/dunn.dev/bairn (issues, merge requests)
+- GitHub (mirror): https://github.com/andrewdunndev/bairn (issues, pull requests)
+
+GitHub pull requests are landed through GitLab; the mirror then marks
+them merged.
+
 ## Development environment
 
 - Go 1.26 or newer

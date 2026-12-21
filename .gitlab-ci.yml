@@ -97,8 +97,8 @@ include:
     inputs:
       package_name: bairn
 
-  # Tag-only: SLSA v1.0 provenance per binary, cosign-signed via
-  # GitLab OIDC keyless.
+  # Tag-only: SLSA v1.0 provenance per binary, cosign-signed with the
+  # estate key.
   - component: gitlab.com/dunn.dev/pipeline/slsa-attest@5
     rules: *not-schedule
 
