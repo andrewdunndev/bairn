@@ -4,7 +4,7 @@
 # Renovate tracks it (automerge off). A bump MR means: upgrade the
 # home Immich to the new release, then run `make pre-tag-check`.
 # renovate: datasource=github-releases depName=immich-app/immich
-IMMICH_VERSION := 3.4.2
+IMMICH_VERSION := 4.0.1
 
 BINARY := bin/bairn
 
