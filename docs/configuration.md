@@ -159,7 +159,7 @@ adds assets to albums; it never removes an asset, deletes an album or
 trashes anything. The Immich API key needs exactly these permissions
 and no more: `asset.upload`, for albums `album.read`, `album.create`
 and `albumAsset.create`, and for tags `tag.create` and `tag.asset`
-(checked against Immich v3.4.2; see "Tags" below for which call needs
+(checked against Immich v4.0.1; see "Tags" below for which call needs
 which). Share with user IDs rather than emails so the key needs no
 `user.read`.
 
@@ -197,7 +197,7 @@ fields when it rewrites the file, so rolling forward again re-queues
 the tags (harmless, tagging is idempotent) and re-locates undated
 failed entries.
 
-The calls and the permission the Immich 3.4.2 spec requires for each
+The calls and the permission the Immich 4.0.1 spec requires for each
 (`x-immich-permission`):
 
 | Call | Permission |
