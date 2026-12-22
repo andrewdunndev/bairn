@@ -37,7 +37,7 @@ test:
   variables:
     BAIRN_REQUIRE_EXIFTOOL: "1"
   script:
-    - apt-get update && apt-get install -y --no-install-recommends libimage-exiftool-perl
+    - dnf install -y --setopt=install_weak_deps=False perl-Image-ExifTool
     - go test -race ./...
     - go test -run TestRoundTripViaExifTool -v ./internal/exif/
 
