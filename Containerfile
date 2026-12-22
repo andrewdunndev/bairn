@@ -1,9 +1,13 @@
 # Thin runtime layer for bairn. Pairs with the catalog's
 # container-image template in `from_artifacts: true` mode: the
 # go-release-binary job builds + cosign-signs the binary, this
-# Containerfile COPYs it onto ci-runtime-go (Fedora on scratch). The
-# binary verifiable via `cosign verify-blob` is byte-for-byte the
-# binary inside the container.
+# Containerfile COPYs it onto scratch. The binary verifiable via
+# `cosign verify-blob` is byte-for-byte the binary inside the
+# container.
+#
+# The image holds the static binary and Fedora's CA bundle, nothing
+# else: no shell, no package manager. Time zones are compiled in
+# (time/tzdata, imported in cmd/bairn/main.go).
 #
 # No Go toolchain stage. No recompile. Provable parity.
 #
@@ -21,12 +25,17 @@
 #     -v ~/Pictures/bairn:/data \
 #     registry.gitlab.com/dunn.dev/bairn/cli:latest fetch --max-pages 1
 
-FROM registry.gitlab.com/dunn.dev/pipeline/ci-runtime-go:5.2.0@sha256:ec772bbb812b576b18346e0f424a4629edcdc25d8e3660bd39beaea812337ee9
+# Source of the CA bundle only. Pinned by digest, so new roots arrive
+# as a reviewable bump and ship with the next release.
+FROM registry.fedoraproject.org/fedora:45@sha256:074216df519cc535eb1e659be3c9a3f9286f5d178c87bc28f2e366de364261aa AS certs
+
+FROM scratch
 
 ARG VERSION=dev
 ARG TARGETARCH=amd64
 
 WORKDIR /data
+COPY --from=certs /etc/pki/ca-trust/extracted/pem/tls-ca-bundle.pem /etc/ssl/certs/ca-certificates.crt
 COPY dist/bairn-linux-${TARGETARCH} /bairn
 
 ENV BAIRN_SAVE_DIR=/data \

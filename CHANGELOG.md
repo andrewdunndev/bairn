@@ -12,6 +12,15 @@ additions.
 [kac]: https://keepachangelog.com/en/1.1.0/
 [semver]: https://semver.org/spec/v2.0.0.html
 
+## [Unreleased]
+
+### Changed
+
+- The container image is built from scratch: the signed binary and
+  Fedora's CA bundle, no Linux userland. The entrypoint, environment and
+  `/data` are the same. Time zones come from the binary, as they already
+  did where the system has none.
+
 ## [0.10.0] - 2026-12-21
 
 No change to the bairn commands. This release changes how the files are
