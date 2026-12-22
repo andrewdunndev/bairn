@@ -22,15 +22,14 @@ audit:
     - if: '$CI_PIPELINE_SOURCE == "push"'
     - if: '$CI_COMMIT_TAG'
 
-# test uses the catalog's pinned ci-go image. Using the
-# same pinned image as drift-gate keeps tooling deliberate.
+# test uses the catalog's ci-go image, the same one as drift-gate.
 #
 # rules: same job-set-parity fix as lint/audit above -- this local job
 # had no rules block, which meant the implicit only:[branches,tags]
 # default kept it off merge_request_event pipelines.
 test:
   stage: test
-  image: registry.gitlab.com/dunn.dev/pipeline/ci-go:5.2.0@sha256:a414a7e175eba84bcbeb40ce8f1102df012b5cd127bee0f80256d2d46ba311b1
+  image: registry.gitlab.com/dunn.dev/pipeline/ci-go:5
   rules:
     - if: '$CI_PIPELINE_SOURCE == "merge_request_event"'
     - if: '$CI_PIPELINE_SOURCE == "push"'
@@ -38,7 +37,7 @@ test:
   variables:
     BAIRN_REQUIRE_EXIFTOOL: "1"
   script:
-    - apt-get update && apt-get install -y --no-install-recommends libimage-exiftool-perl
+    - dnf install -y --setopt=install_weak_deps=False perl-Image-ExifTool
     - go test -race ./...
     - go test -run TestRoundTripViaExifTool -v ./internal/exif/
 
@@ -51,7 +50,7 @@ test:
 # release and re-tag.
 stamp-check:
   stage: package
-  image: registry.gitlab.com/dunn.dev/pipeline/ci-go:5.2.0@sha256:a414a7e175eba84bcbeb40ce8f1102df012b5cd127bee0f80256d2d46ba311b1
+  image: registry.gitlab.com/dunn.dev/pipeline/ci-go:5
   interruptible: false
   needs:
     - job: package
