@@ -73,7 +73,8 @@ nothing but dependency files did (`patch_tag_files` in
 `.gitlab-ci.yml`). These patches skip `make pre-tag-check`: the Immich
 client is hand-written, so they do not change it, but a regression in a
 library under it would show only at the next `make smoke-immich`. A
-major, or any other change, waits for a person.
+major of the base image or of a direct Go dependency, or a change to
+any other kind of file, waits for a person.
 
 The EXIF and GraphQL libraries are feature-complete upstream and
 flagged abandoned by Renovate; they are kept because the exiftool
@@ -154,7 +155,8 @@ the CI drift gate reads them. Scripts and protocol are committed.
 
 bairn applies four design principles:
 
-- **Derived obligations**: typed clients are codegen, not handwritten.
+- **Derived obligations**: the Famly client is generated from its
+  schema; the Immich client is the hand-written exception (ADR 0001).
 - **Bundled enforcement**: typestate makes the asset lifecycle
   uncircumventable at compile time.
 - **Prescriptive failure**: errors say what to do next.
