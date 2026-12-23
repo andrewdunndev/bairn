@@ -63,9 +63,17 @@ in CI reaches Immich. `stamp-check` (tag only) flags a
 `+dirty` binary stamp after the release is published, so a red run
 means yank the release and re-tag.
 
-`make pre-tag-check` on a machine with `exiftool` installed is the
-only place the reader-side metadata round trip and the live Immich
-contract are exercised; CI covers neither.
+`make pre-tag-check` is the only place the live Immich contract is
+exercised; CI cannot reach Immich.
+
+A merge that changes only dependency files needs no hand-cut release.
+Once main's pipeline is green, CI tags the next patch release when
+`Containerfile`, `go.mod` or `go.sum` changed since the last tag and
+nothing but dependency files did (`patch_tag_files` in
+`.gitlab-ci.yml`). These patches skip `make pre-tag-check`: the Immich
+client is hand-written, so they do not change it, but a regression in a
+library under it would show only at the next `make smoke-immich`. A
+major, or any other change, waits for a person.
 
 The EXIF and GraphQL libraries are feature-complete upstream and
 flagged abandoned by Renovate; they are kept because the exiftool
@@ -73,7 +81,7 @@ round-trip test pins their behaviour.
 
 ## Pre-tag gate
 
-Before cutting a release tag, run `make pre-tag-check`. It runs
+Before cutting a release tag by hand, run `make pre-tag-check`. It runs
 golangci-lint, the unit suite, and a real-server round trip against
 your Immich: login, mint an ephemeral API key, upload a tiny JPEG
 through the production sink, assert created, delete the asset and the
@@ -99,8 +107,9 @@ missing asset comes back as a refusal. The login session deletes the
 albums, tag, asset and key, even on failure.
 
 `make test` includes a metadata round-trip that reads back what bairn
-wrote with `exiftool -j`. It skips when `exiftool` is not on PATH, so a
-bare CI stays green, but `make pre-tag-check` fails without it. Install
+wrote with `exiftool -j`. CI installs `exiftool` and requires the test;
+on your machine it skips when `exiftool` is not on PATH, and
+`make pre-tag-check` fails without it. Install
 with `brew install exiftool` or `apt install libimage-exiftool-perl`.
 
 ## Code conventions
