@@ -14,6 +14,8 @@ additions.
 
 ## [Unreleased]
 
+## [0.10.1] - 2026-12-24
+
 ### Changed
 
 - The container image is built from scratch: the signed binary and
@@ -795,7 +797,8 @@ If you upgraded to v0.4.3, downgrade to v0.4.5 or later.
   provenance, GitLab Release with all artifacts linked, OCI
   container image.
 
-[Unreleased]: https://gitlab.com/dunn.dev/bairn/-/compare/v0.10.0...main
+[Unreleased]: https://gitlab.com/dunn.dev/bairn/-/compare/v0.10.1...main
+[0.10.1]: https://gitlab.com/dunn.dev/bairn/-/tags/v0.10.1
 [0.10.0]: https://gitlab.com/dunn.dev/bairn/-/tags/v0.10.0
 [0.9.2]: https://gitlab.com/dunn.dev/bairn/-/tags/v0.9.2
 [0.9.1]: https://gitlab.com/dunn.dev/bairn/-/tags/v0.9.1
