@@ -76,7 +76,7 @@ commands in the
 
 Fetch the public key, a binary and its two bundles:
 
-    tag=v0.10.0
+    tag=v0.10.1
     packages=https://gitlab.com/api/v4/projects/dunn.dev%2Fbairn/packages/generic
     curl -fL -o estate.pub https://gitlab.com/dunn.dev/pipeline/-/raw/main/containers/estate.pub
     curl -fLO "$packages/bairn/$tag/bairn-linux-amd64"
@@ -105,7 +105,7 @@ Verify the container image:
     cosign verify \
       --key estate.pub \
       --insecure-ignore-tlog=true \
-      registry.gitlab.com/dunn.dev/bairn/cli:v0.10.0
+      registry.gitlab.com/dunn.dev/bairn/cli:v0.10.1
 
 These signatures are not recorded in a public transparency log, so the
 commands need `--insecure-ignore-tlog=true` and cosign prints a warning
