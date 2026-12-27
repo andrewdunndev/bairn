@@ -17,6 +17,11 @@ workflow:
     - if: $CI_PIPELINE_SOURCE == "merge_request_event"
     - if: $CI_COMMIT_BRANCH && $CI_OPEN_MERGE_REQUESTS && $CI_PIPELINE_SOURCE == "push"
       when: never
+    # A failed job must not cancel heartbeat-fail, which reports it.
+    - if: $CI_PIPELINE_SOURCE == "schedule"
+      auto_cancel:
+        on_new_commit: interruptible
+        on_job_failure: none
     - if: $CI_COMMIT_BRANCH
     - if: $CI_COMMIT_TAG
   auto_cancel:
@@ -37,9 +42,10 @@ stages:
 variables:
   GOFLAGS: -mod=readonly
 
-# Every include skips scheduled pipelines, so the weekly schedule runs
-# drift-gate alone and a failure email means Famly drifted. The local
-# file holds the rule overrides for lint, audit and test.
+# Every include but heartbeat skips scheduled pipelines, so the weekly
+# schedule runs drift-gate alone and a failure email means Famly drifted
+# or the login failed. The local file holds the rule overrides for lint,
+# audit and test.
 include:
   - component: gitlab.com/dunn.dev/pipeline/osv-verdict@7
     rules: &not-schedule
@@ -158,6 +164,15 @@ include:
   - local: .gitlab/ci/pipeline.yml
     rules: *not-schedule
 
+  # The weekly schedule beats its tower check when it ends, green or red.
+  # tower mails when a beat is late or reports a failure. Without
+  # TOWER_BEAT_TOKEN no pipeline has the jobs.
+  - component: gitlab.com/dunn.dev/pipeline/heartbeat@7
+    inputs:
+      heartbeat: https://status.dunn.dev/beat/bairn-drift
+    rules:
+      - if: $TOWER_BEAT_TOKEN
+
 # Drift gate. Builds bairn, logs in with FAMLY_EMAIL and
 # FAMLY_PASSWORD (masked, protected project variables), reads the
 # manifest's two endpoints from the operator's own account, and
@@ -168,7 +183,7 @@ include:
 # schedule owner is emailed.
 #
 # Fires on every tag and on the weekly schedule on main, where it is
-# the only job (every include above skips schedules). See
+# the only job besides the heartbeat. See
 # discovery/baselines/main/README.md and
 # docs/decisions/0007-llm-augmented-ci.md for the posture.
 #

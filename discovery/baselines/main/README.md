@@ -33,7 +33,7 @@ per endpoint, an exception to the default operator-only posture for
 `bairn drift --anonymize --diff discovery/baselines/main` on every tag
 and on the weekly schedule on main: two GETs, one second apart, on the
 operator's own account (ADR 0007). A scheduled pipeline runs this job
-and nothing else, so a failure email means Famly drifted or login broke.
+and its heartbeat, nothing else, so a failure email means Famly drifted or login broke.
 The fresh shapes are kept for a week as the job artifact
 `discovery/baselines/current/`, visible to developers only.
 
