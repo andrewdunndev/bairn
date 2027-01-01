@@ -27,7 +27,7 @@
 
 # Source of the CA bundle only. Pinned by digest, so new roots arrive
 # as a reviewable bump and ship with the next release.
-FROM registry.fedoraproject.org/fedora:45@sha256:a9fff024d83be7e39627b060c3cc7884501576eb46d6ac33357b8ebe71dba8a3 AS certs
+FROM registry.fedoraproject.org/fedora:45@sha256:e6211d5eccca3efae455f5935b36c2a359b3e4a0d2350287f261786f84f13a2e AS certs
 
 FROM scratch
 
